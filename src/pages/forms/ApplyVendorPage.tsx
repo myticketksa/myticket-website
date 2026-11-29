@@ -24,11 +24,12 @@ import {
   useGetCitiesQuery,
   useApplyVendorMutation,
 } from "@/app/api/accountApis";
-import { useAppDispatch } from "@/app/hooks";
+import { useAppDispatch, useAppSelector } from "@/app/hooks";
+import { selectAuthUser } from "@/features/auth/authSlice";
 import { toastPushed } from "@/features/ui/uiSlice";
 import { useRequireAuth } from "@/lib/auth/useRequireAuth";
 import { mapCityOptions } from "@/lib/api/mappers/cities";
-import type { IdLabelOption } from "@/lib/api/formPayload";
+import { normalizeSaudiPhone, type IdLabelOption } from "@/lib/api/formPayload";
 import { apiErrorMessage } from "@/lib/api/unwrap";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 
@@ -38,6 +39,12 @@ const FALLBACK_CITIES: IdLabelOption[] = [
   { value: "4", label: "Dammam" },
   { value: "9", label: "Khobar" },
 ];
+
+/** "966501234567" → "0501234567", for showing a saved number in the field. */
+function localMobile(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  return digits.startsWith("966") ? `0${digits.slice(3)}` : digits;
+}
 
 /** City centroids — same stand-in as the mobile app for `business[latitude/longitude]`. */
 const CITY_CENTROIDS: Record<string, { latitude: number; longitude: number }> =
@@ -92,6 +99,11 @@ export function ApplyVendorPage() {
   const [crNumber, setCrNumber] = useState("");
   const [cityId, setCityId] = useState("");
   const [address, setAddress] = useState("");
+  // How MyTicket reaches them (29 Nov 2026: the form had no contact details).
+  // Filled from the account; the phone is needed, the email can be changed.
+  const user = useAppSelector(selectAuthUser);
+  const [phone, setPhone] = useState(() => localMobile(user?.phone ?? ""));
+  const [email, setEmail] = useState(user?.email ?? "");
   const [serviceName, setServiceName] = useState("");
   const [serviceDescription, setServiceDescription] = useState("");
   const [logo, setLogo] = useState<File | undefined>();
@@ -123,6 +135,7 @@ export function ApplyVendorPage() {
     serviceName.trim().length > 0 &&
     serviceDescription.trim().length > 0 &&
     address.trim().length > 0 &&
+    phone.trim().length > 0 &&
     Boolean(logo) &&
     Boolean(personalPhoto) &&
     !applyState.isLoading;
@@ -135,6 +148,15 @@ export function ApplyVendorPage() {
       dispatch(toastPushed("error", t("forms:vendor.validation.crFormat")));
       return;
     }
+    const mobile = normalizeSaudiPhone(phone);
+    if (!/^9665\d{8}$/.test(mobile)) {
+      dispatch(toastPushed("error", t("forms:vendor.validation.phoneFormat")));
+      return;
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      dispatch(toastPushed("error", t("forms:vendor.validation.emailFormat")));
+      return;
+    }
 
     const centroid = CITY_CENTROIDS[cityId] ?? DEFAULT_CENTROID;
     const body = new FormData();
@@ -143,6 +165,8 @@ export function ApplyVendorPage() {
     body.append("business[CRnumber]", commercialRegistrationDigits(crNumber));
     body.append("business[primaryCity]", cityId);
     body.append("business[address]", address.trim());
+    body.append("business[contactPhone]", mobile);
+    if (email.trim()) body.append("business[contactEmail]", email.trim());
     body.append("business[latitude]", String(centroid.latitude));
     body.append("business[longitude]", String(centroid.longitude));
     body.append("business[logo]", logo);
@@ -262,6 +286,37 @@ export function ApplyVendorPage() {
                     value={address}
                     onChange={(event) => setAddress(event.target.value)}
                     placeholder={t("forms:vendor.fields.address")}
+                  />
+                </Field>
+
+                <Field
+                  label={t("forms:vendor.fields.phone")}
+                  htmlFor="vendor-phone"
+                >
+                  <TextInput
+                    id="vendor-phone"
+                    type="tel"
+                    inputMode="tel"
+                    dir="ltr"
+                    autoComplete="tel"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    placeholder="05XXXXXXXX"
+                  />
+                </Field>
+
+                <Field
+                  label={t("forms:vendor.fields.email")}
+                  htmlFor="vendor-email"
+                >
+                  <TextInput
+                    id="vendor-email"
+                    type="email"
+                    dir="ltr"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder={t("forms:vendor.fields.emailPlaceholder")}
                   />
                 </Field>
 
