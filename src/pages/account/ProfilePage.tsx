@@ -7,7 +7,6 @@ import { useAppSelector } from '@/app/hooks'
 import { formatAuthWalletBalance, selectAuthUser, selectIsAuthenticated } from '@/features/auth/authSlice'
 import {
   ArrowRightIcon,
-  BellRingingIcon,
   HeartIcon,
   UserIcon,
   WalletIcon,
@@ -36,11 +35,8 @@ const SETTINGS_TILE_KEYS = [
     href: '/favorites',
     icon: HeartIcon,
   },
-  {
-    key: 'notifications',
-    href: '/notifications',
-    icon: BellRingingIcon,
-  },
+  // No notifications tile: there's no such page (it opened "not found");
+  // they're read from the bell at the top.
 ] as const
 
 /**

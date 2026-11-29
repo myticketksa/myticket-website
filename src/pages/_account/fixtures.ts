@@ -96,7 +96,7 @@ export const ACCOUNT_NAV_LINKS = [
   { id: 'reviews', href: '/my-reviews' },
   { id: 'vendor', href: '/my-facilities-application' },
   { id: 'talent', href: '/my-talent-application' },
-  { id: 'payment', href: '/settings' },
+  // No "Payment methods": nothing is saved to show (cards are entered at payment).
 ] as const
 
 export const SIDEBAR_RECS = [

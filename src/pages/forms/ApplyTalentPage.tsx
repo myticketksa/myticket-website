@@ -35,11 +35,13 @@ const FALLBACK_CATEGORIES: IdLabelOption[] = [
   { value: "8", label: "Instrumentalist" },
 ];
 
+// The live cities' ids (3 is AlUla, 4 Dammam, 9 Khobar): with 3 and 4 here, a
+// Dammam or Khobar picked before the list loaded was saved as the wrong city.
 const FALLBACK_CITIES: IdLabelOption[] = [
   { value: "1", label: "Riyadh" },
   { value: "2", label: "Jeddah" },
-  { value: "3", label: "Dammam" },
-  { value: "4", label: "Khobar" },
+  { value: "4", label: "Dammam" },
+  { value: "9", label: "Khobar" },
 ];
 
 /**

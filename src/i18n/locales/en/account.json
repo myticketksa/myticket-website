@@ -453,7 +453,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Your details, how you pay, and what we're allowed to send you.",
+    "subtitle": "Your name, contact details and password.",
     "personal": "Personal details",
     "signOut": "Sign out",
     "deleteAccount": "Delete account",
@@ -461,27 +461,16 @@
     "groups": {
       "account": "ACCOUNT",
       "money": "MONEY",
-      "communication": "COMMUNICATION",
       "privacy": "PRIVACY"
     },
     "nav": {
       "security": "Security & sign-in",
       "language": "Language & region",
-      "payments": "Payment methods",
       "wallet": "Wallet & payouts",
       "favorites": "Favorites",
-      "notifications": "Notifications",
       "privacy": "Privacy & data"
     },
-    "tags": {
-      "twoFaOn": "2FA on",
-      "notificationsOn": "{{count}} on"
-    },
     "comingSoon": "Coming soon",
-    "photoTitle": "Profile photo",
-    "photoHint": "PNG or JPG, up to 4 MB.",
-    "upload": "Upload",
-    "remove": "Remove",
     "fullName": "Full name",
     "displayName": "Display name",
     "dateOfBirth": "Date of birth",
@@ -503,7 +492,6 @@
     "deleteTitle": "Delete account",
     "deleteBody": "Permanently remove your MyTicket account. Tickets already issued stay valid for the event.",
     "confirmPassword": "Confirm with password",
-    "photoTooLarge": "Uploaded files are too large. Please choose a file under 4 MB.",
     "deleteNeedPassword": "Enter your password to delete this account",
     "deleteSuccess": "Account deleted",
     "deleteError": "Could not delete account",
@@ -524,48 +512,31 @@
     "settingsTiles": {
       "personal": {
         "title": "Personal details",
-        "desc": "Name, photo, city",
-        "tag": "Verified"
+        "desc": "Name, email, phone and password"
       },
       "email": {
         "title": "Email & phone",
-        "desc": "Login contacts",
-        "tag": "2 confirmed"
-      },
-      "payment": {
-        "title": "Payment methods",
-        "desc": "Cards and Tabby",
-        "tag": "3 saved"
+        "desc": "Login contacts"
       },
       "wallet": {
         "title": "Wallet & payouts",
-        "desc": "Balance and top-ups",
-        "tag": "Open"
-      },
-      "notifications": {
-        "title": "Notifications",
-        "desc": "Push and email",
-        "tag": "6 on"
+        "desc": "Balance and top-ups"
       },
       "favorites": {
         "title": "Favorites",
-        "desc": "Saved events and talents",
-        "tag": "Saved"
+        "desc": "Saved events and talents"
       },
       "security": {
         "title": "Security & sign-in",
-        "desc": "Password and 2FA",
-        "tag": "2FA on"
+        "desc": "Password and 2FA"
       },
       "language": {
         "title": "Language & region",
-        "desc": "Display and currency",
-        "tag": "English · SAR"
+        "desc": "Display and currency"
       },
       "privacy": {
         "title": "Privacy & data",
-        "desc": "Downloads and delete",
-        "tag": "Manage"
+        "desc": "Downloads and delete"
       }
     },
     "memberMeta": "{{city}} · Member since {{since}} · {{count}} events attended",
@@ -606,16 +577,10 @@
     "supportCta": "Get help with a ticket",
     "links": {
       "favourites": {
-        "label": "Favourites",
-        "meta": "14 saved"
-      },
-      "waitlists": {
-        "label": "Waitlists",
-        "meta": "2 waiting"
+        "label": "Favourites"
       },
       "reviews": {
-        "label": "My reviews",
-        "meta": "6 written"
+        "label": "My reviews"
       },
       "vendor": {
         "label": "Facility application",
@@ -624,10 +589,6 @@
       "talent": {
         "label": "Talent application",
         "meta": "Track status"
-      },
-      "payment": {
-        "label": "Payment methods",
-        "meta": "3 saved"
       }
     }
   },

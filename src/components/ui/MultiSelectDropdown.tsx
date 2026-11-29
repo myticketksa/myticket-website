@@ -72,12 +72,15 @@ export function MultiSelectDropdown({
   const isAll = draft.length === 0
 
   function toggle(optionValue: string | null) {
-    if (optionValue == null || optionValue === '') {
-      setDraft([])
+    // One choice takes effect when it's picked. Waiting for "Continue" lost it
+    // whenever someone picked a city and clicked elsewhere (29 Nov 2026).
+    if (!multi) {
+      onChange(optionValue == null || optionValue === '' ? [] : [optionValue])
+      setOpen(false)
       return
     }
-    if (!multi) {
-      setDraft([optionValue])
+    if (optionValue == null || optionValue === '') {
+      setDraft([])
       return
     }
     setDraft((prev) =>
@@ -205,19 +208,21 @@ export function MultiSelectDropdown({
                 )
               })}
           </ul>
-          <div className="border-t border-border-divider p-sm">
-            <Button
-              type="button"
-              className="w-full"
-              size="md"
-              onClick={() => {
-                onChange(draft)
-                setOpen(false)
-              }}
-            >
-              {t('actions.continue', { defaultValue: 'Apply' })}
-            </Button>
-          </div>
+          {multi ? (
+            <div className="border-t border-border-divider p-sm">
+              <Button
+                type="button"
+                className="w-full"
+                size="md"
+                onClick={() => {
+                  onChange(draft)
+                  setOpen(false)
+                }}
+              >
+                {t('actions.continue', { defaultValue: 'Apply' })}
+              </Button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

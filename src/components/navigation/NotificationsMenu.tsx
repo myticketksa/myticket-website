@@ -43,7 +43,13 @@ export function NotificationsMenu() {
   const { locale } = useLocale();
   const dir = locale === "ar" ? "rtl" : "ltr";
 
-  const { data, isLoading } = useGetNotificationsQuery();
+  // Asked again every minute and when the tab comes back: fetched once, a
+  // notification sent while the site was open never showed (29 Nov 2026).
+  const { data, isLoading } = useGetNotificationsQuery(undefined, {
+    pollingInterval: 60_000,
+    refetchOnFocus: true,
+    skipPollingIfUnfocused: true,
+  });
   // The list comes as `{ items, pagination }` since 4 Oct; checking for a bare
   // array left the bell empty for every notification, approvals included.
   const rows = (data?.items ?? [])

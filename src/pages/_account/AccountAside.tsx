@@ -69,12 +69,16 @@ export function AccountWalletCard({ className }: { className?: string } = {}) {
 function useAccountNavLinks(savedCount?: number) {
   const { t } = useTranslation('account')
 
+  // Only real figures: the sample counts ("3 saved" payment methods, "6
+  // written" reviews) read as the customer's own (29 Nov 2026).
   return ACCOUNT_NAV_LINKS.map((item) => {
     const label = t(`aside.links.${item.id}.label`)
     const meta =
-      item.id === 'favourites' && savedCount != null
-        ? t('nav.savedMeta', { count: savedCount })
-        : t(`aside.links.${item.id}.meta`)
+      item.id === 'favourites'
+        ? savedCount != null
+          ? t('nav.savedMeta', { count: savedCount })
+          : ''
+        : t(`aside.links.${item.id}.meta`, { defaultValue: '' })
     return { id: item.id, href: item.href, label, meta }
   })
 }

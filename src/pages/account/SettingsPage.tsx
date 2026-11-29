@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Breadcrumbs } from '@/components/navigation'
 import {
-  BellRingingIcon,
   HeartIcon,
   PowerIcon,
   UserIcon,
@@ -70,7 +69,7 @@ type NavItem = {
   undrawn?: boolean
 }
 
-type NavGroupId = 'account' | 'money' | 'communication'
+type NavGroupId = 'account' | 'money'
 
 const NAV_STRUCTURE: {
   group: NavGroupId
@@ -97,17 +96,8 @@ const NAV_STRUCTURE: {
       },
     ],
   },
-  {
-    group: 'communication',
-    items: [
-      {
-        id: 'notifications',
-        icon: <BellRingingIcon size={14} />,
-        tag: 'notificationsOn',
-        href: '/notifications',
-      },
-    ],
-  },
+  // No "Notifications" row: there's no such page (it opened "not found");
+  // notifications are read from the bell at the top.
 ]
 
 function NavRow({
@@ -289,9 +279,8 @@ export function SettingsPage() {
     items: group.items.map((item) => {
       const label =
         item.id === 'personal' ? t('settings.personal') : t(`settings.nav.${item.id}`)
-      let tag = item.tag
-      if (item.tag === 'notificationsOn') tag = t('settings.tags.notificationsOn', { count: 4 })
-      return { ...item, label, tag }
+      // No badge: "4 on" was a sample figure, not the customer's settings.
+      return { ...item, label }
     }),
   }))
 
