@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
 import {
   Field,
   FileDropButton,
@@ -10,7 +9,6 @@ import {
   Button,
   MultiSelectDropdown,
 } from "@/components/ui";
-import { Logo } from "@/components/navigation";
 import { PageSection } from "@/layouts";
 import {
   useGetCitiesQuery,
@@ -26,6 +24,7 @@ import { apiErrorMessage } from "@/lib/api/unwrap";
 import { catalogLabel } from "@/lib/i18n/catalogLabels";
 import {
   ApplicationStatusPanel,
+  FacilitiesTopBar,
   applicationBlocksForm,
   useApplicationStatus,
 } from "./apply-shared";
@@ -57,7 +56,6 @@ const FALLBACK_CITIES: IdLabelOption[] = [
 export function ApplyTalentPage() {
   const { t } = useTranslation(["forms", "common", "nav"]);
   const { t: tCatalog } = useTranslation("catalog");
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { isAuthenticated, requireAuth } = useRequireAuth();
   const authNoticeShown = useRef(false);
@@ -156,20 +154,7 @@ export function ApplyTalentPage() {
 
   return (
     <>
-      <div className="border-b border-border-default bg-bg-page">
-        <div className="mx-auto flex h-[64px] w-full max-w-[var(--container-page)] items-center justify-between gap-md px-page-gutter sm:h-[72px]">
-          <Link to="/" className="shrink-0" aria-label={t("nav:home")}>
-            <Logo height={34} />
-          </Link>
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="shrink-0 text-[13px] font-semibold text-ink-secondary hover:text-ink-brand"
-          >
-            {t("common:actions.back")}
-          </button>
-        </div>
-      </div>
+      <FacilitiesTopBar />
 
       <PageSection padTop={28} padBottom={64}>
         <form

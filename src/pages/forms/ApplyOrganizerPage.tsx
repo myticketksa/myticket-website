@@ -44,7 +44,14 @@ export function ApplyOrganizerPage() {
   const dispatch = useAppDispatch()
   const user = useAppSelector(selectAuthUser)
   const { isAuthenticated, requireAuth } = useRequireAuth()
-  const { data: mine, isLoading } = useGetMyApplicationQuery(undefined, { skip: !isAuthenticated, refetchOnMountOrArgChange: true })
+  const { data: mine, isLoading } = useGetMyApplicationQuery(undefined, {
+    skip: !isAuthenticated,
+    refetchOnMountOrArgChange: true,
+    // An approval while the page is open shows by itself (29 Nov 2026).
+    pollingInterval: 60_000,
+    refetchOnFocus: true,
+    skipPollingIfUnfocused: true,
+  })
   const { data: apiCities } = useGetCitiesQuery(undefined, { skip: !isAuthenticated })
   const [applyOrganizer, applyState] = useApplyOrganizerMutation()
 

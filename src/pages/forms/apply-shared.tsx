@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/navigation'
+import { NotificationsMenu } from '@/components/navigation/NotificationsMenu'
 import { Button, Checkbox } from '@/components/ui'
 import { useGetMyApplicationQuery } from '@/app/api/accountApis'
 import { useAppSelector } from '@/app/hooks'
@@ -22,6 +23,11 @@ export function useApplicationStatus(kind: ApplicationRole) {
   const { data, isLoading } = useGetMyApplicationQuery(undefined, {
     skip: !isAuthenticated,
     refetchOnMountOrArgChange: true,
+    // Asked again every minute and on returning to the tab, so a request
+    // approved while the page is open flips to "accepted" by itself.
+    pollingInterval: 60_000,
+    refetchOnFocus: true,
+    skipPollingIfUnfocused: true,
   })
   const rows =
     (data?.applications as ApplicationRow[] | undefined) ?? (data?.type ? [data as ApplicationRow] : [])
@@ -243,23 +249,31 @@ export function FacilitiesTabs({ active }: { active: 'vendor' | 'organizer' }) {
   )
 }
 
-/** The facilities pages' top bar: the logo home, and back. */
+/**
+ * The application pages' top bar: the logo home, the notifications bell,
+ * and back. The bell is here too (29 Nov 2026): these pages had none, so
+ * someone waiting on their request never saw it approved.
+ */
 export function FacilitiesTopBar() {
   const { t } = useTranslation(['common', 'nav'])
   const navigate = useNavigate()
+  const isAuthenticated = useAppSelector(selectIsAuthenticated)
   return (
     <div className="border-b border-border-default bg-bg-page">
       <div className="mx-auto flex h-[64px] w-full max-w-[var(--container-page)] items-center justify-between gap-md px-page-gutter sm:h-[72px]">
         <Link to="/" className="shrink-0" aria-label={t('nav:home')}>
           <Logo height={34} />
         </Link>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="shrink-0 text-[13px] font-semibold text-ink-secondary hover:text-ink-brand"
-        >
-          {t('common:actions.back')}
-        </button>
+        <div className="flex items-center gap-md">
+          {isAuthenticated ? <NotificationsMenu /> : null}
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="shrink-0 text-[13px] font-semibold text-ink-secondary hover:text-ink-brand"
+          >
+            {t('common:actions.back')}
+          </button>
+        </div>
       </div>
     </div>
   )
