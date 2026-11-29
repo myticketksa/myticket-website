@@ -11,7 +11,7 @@ import { mapCityOptions } from '@/lib/api/mappers/cities'
 import type { IdLabelOption } from '@/lib/api/formPayload'
 import { apiErrorMessage } from '@/lib/api/unwrap'
 import { catalogLabel } from '@/lib/i18n/catalogLabels'
-import { FacilitiesTabs, FacilitiesTopBar } from './apply-shared'
+import { ApplicationStatusPanel, FacilitiesTabs, FacilitiesTopBar, type ApplicationRole } from './apply-shared'
 import { commercialRegistrationDigits, isValidCommercialRegistration } from '@/lib/validation/fieldFormats'
 
 const DASHBOARD_URL = 'https://business.myticket.sa'
@@ -101,17 +101,23 @@ export function ApplyOrganizerPage() {
   } else if (isLoading) {
     body = null
   } else if (status === 'approved') {
+    // The same words as the other requests (29 Nov 2026), then the dashboard.
     body = (
-      <div className={card}>
-        <p className="text-[18px] font-bold text-ink-primary">{t('organizer.approvedTitle')}</p>
-        <p className="mt-[6px] text-[14px] text-ink-secondary">{t('organizer.approvedBody')}</p>
-        <a href={DASHBOARD_URL} className="mt-[16px] block">
-          <Button size="lg" className="w-full">
-            {t('organizer.openDashboard')}
-          </Button>
-        </a>
-        <p className="mt-[10px] text-[13px] text-ink-secondary">{t('organizer.dashboardHint')}</p>
-      </div>
+      <ApplicationStatusPanel
+        status="approved"
+        onApplyAgain={() => setReapplying(true)}
+        acceptedExtra={
+          <>
+            <p className="mt-[6px] text-[14px] text-ink-secondary">{t('organizer.approvedBody')}</p>
+            <a href={DASHBOARD_URL} className="mt-[16px] block">
+              <Button size="lg" className="w-full">
+                {t('organizer.openDashboard')}
+              </Button>
+            </a>
+            <p className="mt-[10px] text-[13px] text-ink-secondary">{t('organizer.dashboardHint')}</p>
+          </>
+        }
+      />
     )
   } else if (status === 'pending') {
     body = (
@@ -120,23 +126,16 @@ export function ApplyOrganizerPage() {
         <p className="mt-[6px] text-[14px] text-ink-secondary">{t('organizer.pendingBody', { name: requestName })}</p>
       </div>
     )
-  } else if (other) {
+  } else if (other || (status === 'rejected' && !reapplying)) {
+    // Names the role already held ("You've already joined as a talent"), or
+    // says it was rejected with a way to apply again.
     body = (
-      <div className={card}>
-        <p className="text-[15px] text-ink-secondary">{t('organizer.otherRequest')}</p>
-      </div>
-    )
-  } else if (status === 'rejected' && !reapplying) {
-    body = (
-      <div className={card}>
-        <p className="text-[18px] font-bold text-ink-primary">{t('organizer.rejectedTitle')}</p>
-        {request?.rejectionReason ? (
-          <p className="mt-[6px] text-[14px] text-ink-secondary">{t('organizer.rejectedReason', { reason: String(request.rejectionReason) })}</p>
-        ) : null}
-        <Button size="lg" className="mt-[16px] w-full" onClick={() => setReapplying(true)}>
-          {t('organizer.applyAgain')}
-        </Button>
-      </div>
+      <ApplicationStatusPanel
+        status={status}
+        other={other ? { type: other.type as ApplicationRole, status: String(other.application?.status) } : undefined}
+        reason={request?.rejectionReason ? String(request.rejectionReason) : undefined}
+        onApplyAgain={() => setReapplying(true)}
+      />
     )
   } else {
     body = (

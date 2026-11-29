@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import {
   commercialRegistrationDigits,
   isValidCommercialRegistration,
@@ -13,9 +12,18 @@ import {
   Button,
   MultiSelectDropdown,
 } from "@/components/ui";
-import { FacilitiesTabs, FacilitiesTopBar } from "./apply-shared";
+import {
+  ApplicationStatusPanel,
+  FacilitiesTabs,
+  FacilitiesTopBar,
+  applicationBlocksForm,
+  useApplicationStatus,
+} from "./apply-shared";
 import { PageSection } from "@/layouts";
-import { useGetCitiesQuery, useApplyVendorMutation } from "@/app/api/accountApis";
+import {
+  useGetCitiesQuery,
+  useApplyVendorMutation,
+} from "@/app/api/accountApis";
 import { useAppDispatch } from "@/app/hooks";
 import { toastPushed } from "@/features/ui/uiSlice";
 import { useRequireAuth } from "@/lib/auth/useRequireAuth";
@@ -67,11 +75,15 @@ const DEFAULT_CENTROID = CITY_CENTROIDS["1"]!;
 export function ApplyVendorPage() {
   const { t } = useTranslation(["forms", "common", "nav"]);
   const { t: tCatalog } = useTranslation("catalog");
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { isAuthenticated, requireAuth } = useRequireAuth();
   const authNoticeShown = useRef(false);
   const [applyVendor, applyState] = useApplyVendorMutation();
+  // Where a request already stands takes the form's place (29 Nov 2026):
+  // accepted, under review, rejected, or another role held.
+  const application = useApplicationStatus("vendor");
+  const [reapplying, setReapplying] = useState(false);
+  const showStatus = applicationBlocksForm(application, reapplying);
   const { data: apiCities } = useGetCitiesQuery(undefined, {
     skip: !isAuthenticated,
   });
@@ -140,8 +152,9 @@ export function ApplyVendorPage() {
 
     try {
       await applyVendor(body).unwrap();
+      // Stays here: the page now says the request is under review.
+      setReapplying(false);
       dispatch(toastPushed("success", t("forms:vendor.success")));
-      navigate("/my-tickets");
     } catch (err) {
       dispatch(
         toastPushed("error", apiErrorMessage(err, t("forms:vendor.error"))),
@@ -172,108 +185,121 @@ export function ApplyVendorPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-lg rounded-[18px] border border-border-default bg-surface-default p-lg sm:p-[24px]">
-            <Field
-              label={t("forms:vendor.fields.businessName")}
-              htmlFor="vendor-trade-name"
-            >
-              <TextInput
-                id="vendor-trade-name"
-                value={tradeName}
-                onChange={(event) => setTradeName(event.target.value)}
-                placeholder={t("forms:vendor.fields.businessName")}
-              />
-            </Field>
-
-            <Field label={t("forms:vendor.fields.cr")} htmlFor="vendor-cr">
-              <TextInput
-                id="vendor-cr"
-                inputMode="numeric"
-                value={crNumber}
-                onChange={(event) => setCrNumber(event.target.value)}
-                placeholder={t("forms:vendor.fields.cr")}
-              />
-            </Field>
-
-            <MultiSelectDropdown
-              multi={false}
-              label={t("forms:vendor.fields.city")}
-              placeholder={t("forms:vendor.fields.city")}
-              options={cityOptions}
-              value={cityId ? [cityId] : []}
-              onChange={(next) => setCityId(next[0] ?? "")}
+          {application.isLoading ? null : showStatus ? (
+            <ApplicationStatusPanel
+              status={application.status}
+              other={application.other}
+              reason={application.reason}
+              onApplyAgain={() => setReapplying(true)}
             />
+          ) : (
+            <>
+              <div className="flex flex-col gap-lg rounded-[18px] border border-border-default bg-surface-default p-lg sm:p-[24px]">
+                <Field
+                  label={t("forms:vendor.fields.businessName")}
+                  htmlFor="vendor-trade-name"
+                >
+                  <TextInput
+                    id="vendor-trade-name"
+                    value={tradeName}
+                    onChange={(event) => setTradeName(event.target.value)}
+                    placeholder={t("forms:vendor.fields.businessName")}
+                  />
+                </Field>
 
-            <Field
-              label={t("forms:vendor.fields.serviceName")}
-              htmlFor="vendor-service-name"
-            >
-              <TextInput
-                id="vendor-service-name"
-                value={serviceName}
-                onChange={(event) => setServiceName(event.target.value)}
-                placeholder={t("forms:vendor.fields.serviceName")}
-              />
-            </Field>
+                <Field label={t("forms:vendor.fields.cr")} htmlFor="vendor-cr">
+                  <TextInput
+                    id="vendor-cr"
+                    inputMode="numeric"
+                    value={crNumber}
+                    onChange={(event) => setCrNumber(event.target.value)}
+                    placeholder={t("forms:vendor.fields.cr")}
+                  />
+                </Field>
 
-            <Field
-              label={t("forms:vendor.fields.serviceDescription")}
-              htmlFor="vendor-service-description"
-            >
-              <Textarea
-                id="vendor-service-description"
-                rows={4}
-                value={serviceDescription}
-                onChange={(event) => setServiceDescription(event.target.value)}
-                placeholder={t("forms:vendor.fields.serviceDescription")}
-              />
-            </Field>
+                <MultiSelectDropdown
+                  multi={false}
+                  label={t("forms:vendor.fields.city")}
+                  placeholder={t("forms:vendor.fields.city")}
+                  options={cityOptions}
+                  value={cityId ? [cityId] : []}
+                  onChange={(next) => setCityId(next[0] ?? "")}
+                />
 
-            <Field
-              label={t("forms:vendor.fields.address")}
-              htmlFor="vendor-address"
-            >
-              <TextInput
-                id="vendor-address"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder={t("forms:vendor.fields.address")}
-              />
-            </Field>
+                <Field
+                  label={t("forms:vendor.fields.serviceName")}
+                  htmlFor="vendor-service-name"
+                >
+                  <TextInput
+                    id="vendor-service-name"
+                    value={serviceName}
+                    onChange={(event) => setServiceName(event.target.value)}
+                    placeholder={t("forms:vendor.fields.serviceName")}
+                  />
+                </Field>
 
-            <div>
-              <p className="mb-[7px] text-[13px] font-semibold text-ink-primary">
-                {t("forms:vendor.fields.logoTitle")}
-              </p>
-              <FileDropButton
-                label={t("forms:vendor.fields.logoUpload")}
-                accept="image/*"
-                fileName={logo?.name}
-                onFiles={(files) => setLogo(files[0])}
-              />
-            </div>
+                <Field
+                  label={t("forms:vendor.fields.serviceDescription")}
+                  htmlFor="vendor-service-description"
+                >
+                  <Textarea
+                    id="vendor-service-description"
+                    rows={4}
+                    value={serviceDescription}
+                    onChange={(event) =>
+                      setServiceDescription(event.target.value)
+                    }
+                    placeholder={t("forms:vendor.fields.serviceDescription")}
+                  />
+                </Field>
 
-            <div>
-              <p className="mb-[7px] text-[13px] font-semibold text-ink-primary">
-                {t("forms:vendor.fields.personalPhotoTitle")}
-              </p>
-              <FileDropButton
-                label={t("forms:vendor.fields.personalPhotoUpload")}
-                accept="image/*"
-                fileName={personalPhoto?.name}
-                onFiles={(files) => setPersonalPhoto(files[0])}
-              />
-            </div>
-          </div>
+                <Field
+                  label={t("forms:vendor.fields.address")}
+                  htmlFor="vendor-address"
+                >
+                  <TextInput
+                    id="vendor-address"
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                    placeholder={t("forms:vendor.fields.address")}
+                  />
+                </Field>
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={!canSubmit}
-            loading={applyState.isLoading}
-          >
-            {t("forms:vendor.submit")}
-          </Button>
+                <div>
+                  <p className="mb-[7px] text-[13px] font-semibold text-ink-primary">
+                    {t("forms:vendor.fields.logoTitle")}
+                  </p>
+                  <FileDropButton
+                    label={t("forms:vendor.fields.logoUpload")}
+                    accept="image/*"
+                    fileName={logo?.name}
+                    onFiles={(files) => setLogo(files[0])}
+                  />
+                </div>
+
+                <div>
+                  <p className="mb-[7px] text-[13px] font-semibold text-ink-primary">
+                    {t("forms:vendor.fields.personalPhotoTitle")}
+                  </p>
+                  <FileDropButton
+                    label={t("forms:vendor.fields.personalPhotoUpload")}
+                    accept="image/*"
+                    fileName={personalPhoto?.name}
+                    onFiles={(files) => setPersonalPhoto(files[0])}
+                  />
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={!canSubmit}
+                loading={applyState.isLoading}
+              >
+                {t("forms:vendor.submit")}
+              </Button>
+            </>
+          )}
         </form>
       </PageSection>
     </>

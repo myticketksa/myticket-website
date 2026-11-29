@@ -108,14 +108,9 @@
     "emailNote": "We'll email you at {{email}}.",
     "pendingTitle": "Your request is under review",
     "pendingBody": "We've got the request for “{{name}}”. The MyTicket team will contact you to agree the terms, then open your organizer dashboard.",
-    "approvedTitle": "You're an organizer on MyTicket",
     "approvedBody": "Create your event and follow its sales from the organizer dashboard.",
     "openDashboard": "Open the organizer dashboard",
     "dashboardHint": "business.myticket.sa — sign in with the same email and password. Signed up with Google? Use “Forgot password” there to set one.",
-    "rejectedTitle": "Your request wasn't approved",
-    "rejectedReason": "Reason: {{reason}}",
-    "applyAgain": "Send a new request",
-    "otherRequest": "This account already has another request (service provider or talent). One account has one role.",
     "fields": {
       "name": "Organization or your name",
       "city": "City",
@@ -241,5 +236,21 @@
     "label": "Kind of facility",
     "vendor": "Service provider",
     "organizer": "Event organizer"
+  },
+  "applicationStatus": {
+    "acceptedTitle": "Your application has been accepted. You're all set!",
+    "rejectedTitle": "Your application has been rejected. You can try applying again.",
+    "rejectedReason": "Reason: {{reason}}",
+    "applyAgain": "Apply again",
+    "pendingTitle": "Your application is under review",
+    "pendingBody": "We'll let you know as soon as there's a decision.",
+    "otherApproved": "You've already joined as {{role}}.",
+    "otherPending": "You already have an application to join as {{role}} under review.",
+    "oneRole": "One account can hold one role.",
+    "roles": {
+      "talent": "a talent",
+      "vendor": "a service provider",
+      "organizer": "an event organizer"
+    }
   }
 }

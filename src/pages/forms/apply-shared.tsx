@@ -2,10 +2,125 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/navigation'
-import { Checkbox } from '@/components/ui'
+import { Button, Checkbox } from '@/components/ui'
+import { useGetMyApplicationQuery } from '@/app/api/accountApis'
 import { useAppSelector } from '@/app/hooks'
-import { selectAuthUser } from '@/features/auth/authSlice'
+import { selectAuthUser, selectIsAuthenticated } from '@/features/auth/authSlice'
 import i18n from '@/i18n/config'
+
+export type ApplicationRole = 'vendor' | 'talent' | 'organizer'
+type ApplicationRow = { type?: string; application?: Record<string, unknown> }
+
+/**
+ * Where this account's requests stand (29 Nov 2026): its own request of this
+ * kind, and any other one still open or approved — an account holds one
+ * role, and the server refuses a second request while one is.
+ */
+export function useApplicationStatus(kind: ApplicationRole) {
+  const user = useAppSelector(selectAuthUser)
+  const isAuthenticated = useAppSelector(selectIsAuthenticated)
+  const { data, isLoading } = useGetMyApplicationQuery(undefined, {
+    skip: !isAuthenticated,
+    refetchOnMountOrArgChange: true,
+  })
+  const rows =
+    (data?.applications as ApplicationRow[] | undefined) ?? (data?.type ? [data as ApplicationRow] : [])
+  const request = rows.find((row) => row.type === kind)?.application
+  const status = user?.role === kind ? 'approved' : (request?.status as string | undefined)
+  const otherRow = rows.find(
+    (row) => row.type !== kind && ['pending', 'approved'].includes(String(row.application?.status)),
+  )
+  // The account's role says it too, should no request be on file.
+  const heldRole = (['vendor', 'talent', 'organizer'] as const).find((role) => role === user?.role && role !== kind)
+  const other = otherRow
+    ? { type: otherRow.type as ApplicationRole, status: String(otherRow.application?.status) }
+    : heldRole
+      ? { type: heldRole, status: 'approved' }
+      : undefined
+  const reason = request?.rejectionReason ? String(request.rejectionReason) : undefined
+
+  return { isLoading, status, request, other, reason }
+}
+
+/**
+ * The request's outcome in place of the form: accepted, under review,
+ * rejected (with a way to apply again), or another role already held.
+ * Nothing when the form should show.
+ */
+export function ApplicationStatusPanel({
+  status,
+  other,
+  reason,
+  onApplyAgain,
+  acceptedExtra,
+}: {
+  status?: string
+  other?: { type: ApplicationRole; status: string }
+  reason?: string
+  onApplyAgain: () => void
+  /** What to do next once accepted (the organizer's dashboard). */
+  acceptedExtra?: ReactNode
+}) {
+  const { t } = useTranslation('forms')
+  const card = 'rounded-[18px] border border-border-default bg-surface-default px-[22px] py-[22px]'
+
+  if (status === 'approved') {
+    return (
+      <div className="rounded-[18px] border border-state-success-border bg-state-success-tint px-[22px] py-[22px]">
+        <p className="text-[18px] font-bold text-state-success">{t('applicationStatus.acceptedTitle')}</p>
+        {acceptedExtra}
+      </div>
+    )
+  }
+  if (status === 'pending') {
+    return (
+      <div className={card}>
+        <p className="text-[18px] font-bold text-ink-primary">{t('applicationStatus.pendingTitle')}</p>
+        <p className="mt-[6px] text-[14px] text-ink-secondary">{t('applicationStatus.pendingBody')}</p>
+      </div>
+    )
+  }
+  if (other) {
+    const role = t(`applicationStatus.roles.${other.type}`)
+    return (
+      <div className={card}>
+        <p className="text-[16px] font-semibold text-ink-primary">
+          {other.status === 'approved'
+            ? t('applicationStatus.otherApproved', { role })
+            : t('applicationStatus.otherPending', { role })}
+        </p>
+        <p className="mt-[6px] text-[14px] text-ink-secondary">{t('applicationStatus.oneRole')}</p>
+      </div>
+    )
+  }
+  if (status === 'rejected') {
+    return (
+      <div className={card}>
+        <p className="text-[18px] font-bold text-ink-primary">{t('applicationStatus.rejectedTitle')}</p>
+        {reason ? (
+          <p className="mt-[6px] text-[14px] text-ink-secondary">{t('applicationStatus.rejectedReason', { reason })}</p>
+        ) : null}
+        <Button type="button" size="lg" className="mt-[16px] w-full" onClick={onApplyAgain}>
+          {t('applicationStatus.applyAgain')}
+        </Button>
+      </div>
+    )
+  }
+  return null
+}
+
+/** Whether the panel stands in for the form. */
+export function applicationBlocksForm(
+  state: { status?: string; other?: unknown },
+  reapplying: boolean,
+): boolean {
+  return (
+    state.status === 'approved' ||
+    state.status === 'pending' ||
+    Boolean(state.other) ||
+    (state.status === 'rejected' && !reapplying)
+  )
+}
 
 function initialsFromName(name: string): string {
   return (
