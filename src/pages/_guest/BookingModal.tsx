@@ -439,7 +439,14 @@ export function BookingModal({
                     </span>
                     <span className="flex items-center gap-sm">
                       <span className="ltr-run text-[14px] text-ink-secondary">
-                        {formatMoneySar(type.price)}
+                        {/* A supplier's trip: that time's own price once it's picked;
+                            until then only "From" the lowest coming day (2 Dec 2026:
+                            the list said 320 and the booking cost 400). */}
+                        {type.supplierGuest
+                          ? activeSlot?.prices
+                            ? formatMoneySar(activeSlot.prices[type.supplierGuest === "boat" ? "adult" : type.supplierGuest] ?? activeSlot.prices.adult)
+                            : t("detail.activityFrom", { price: formatMoneySar(type.price) })
+                          : formatMoneySar(type.price)}
                       </span>
                       <input
                         type="radio"
