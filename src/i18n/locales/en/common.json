@@ -177,7 +177,7 @@
     "openTicket": "Open your {{name}} ticket",
     "openTicketNote": "{{name}}'s staff scan this ticket at check-in.",
     "guestDetails": "Fill in guest details",
-    "guestDetailsNote": "{{name}} needs every guest's details by 8 pm the day before the trip.",
+    "guestDetailsNote": "{{name}} needs every guest's details by 8 pm the day before the trip. Booked for the same day? Fill them in on arrival.",
     "detailsDone": "All guest details received",
     "statusHeld": "Confirming your booking with {{name}}…",
     "statusFailed": "{{name}} couldn't confirm this trip. You're being refunded in full.",
