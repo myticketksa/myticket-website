@@ -126,7 +126,7 @@ function SupportChatPanel({ id }: { id: string }) {
             messages={messages}
             className="p-[16px]"
             empty={
-              <p className="max-w-[90%] self-start rounded-ss-[16px] rounded-se-[16px] rounded-ee-[16px] rounded-es-[4px] border border-border-default bg-surface-default px-[16px] py-[13px] text-[14px] leading-[1.55] text-ink-primary">
+              <p className="max-w-[90%] min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] self-start rounded-ss-[16px] rounded-se-[16px] rounded-ee-[16px] rounded-es-[4px] border border-border-default bg-surface-default px-[16px] py-[13px] text-[14px] leading-[1.55] text-ink-primary">
                 {t("support.bubbleGreeting")}
               </p>
             }

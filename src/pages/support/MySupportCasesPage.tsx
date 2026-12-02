@@ -157,13 +157,13 @@ export function MySupportCasesPage() {
                   <div
                     key={`${active.id}-${index}`}
                     className={cn(
-                      'max-w-[85%] rounded-[16px] px-[16px] py-[12px]',
+                      'min-w-0 max-w-[85%] rounded-[16px] px-[16px] py-[12px]',
                       message.from === 'you'
                         ? 'ml-auto bg-brand-gradient text-ink-inverse'
                         : 'mr-auto bg-bg-page text-ink-primary',
                     )}
                   >
-                    <p className="text-[14px] leading-[1.5]">{message.body}</p>
+                    <p className="text-[14px] leading-[1.5] whitespace-pre-wrap [overflow-wrap:anywhere]">{message.body}</p>
                     <p
                       className={cn(
                         'mt-[6px] text-[11.5px]',

@@ -117,8 +117,8 @@ export function SupportChatThread({
             dir="auto"
             className={
               msg.from === "you"
-                ? "max-w-[90%] rounded-[16px] rounded-br-[4px] bg-brand-gradient px-[16px] py-[13px] text-[14px] leading-[1.55] text-ink-inverse"
-                : "max-w-[448px] rounded-[16px] rounded-bl-[4px] border border-border-default bg-surface-default px-[16px] py-[13px] text-[14px] leading-[1.55] text-ink-primary"
+                ? "max-w-[90%] rounded-[16px] rounded-br-[4px] bg-brand-gradient px-[16px] py-[13px] text-[14px] leading-[1.55] text-ink-inverse min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]"
+                : "max-w-[448px] rounded-[16px] rounded-bl-[4px] border border-border-default bg-surface-default px-[16px] py-[13px] text-[14px] leading-[1.55] text-ink-primary min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]"
             }
           >
             {msg.image && (
