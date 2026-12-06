@@ -414,6 +414,7 @@
     "seatRequired": "Choose a seat for every ticket",
     "seatDuplicate": "Two tickets cannot take the same seat",
     "seatHoldFailed": "Could not hold those seats — try again",
+    "soldOutForDate": "These tickets have just sold out for this date. Choose another type or date.",
     "stepWhen": "When",
     "stepWho": "Tickets",
     "stepPay": "Checkout",

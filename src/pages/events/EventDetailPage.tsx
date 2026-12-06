@@ -662,7 +662,10 @@ export function EventDetailPage() {
         ? t("detail.seatHoldFailed")
         : code === "ticket_mismatch"
           ? t("detail.pickTicketType")
-          : apiErrorMessage(error, failedBookingLabel());
+          // Sold out while choosing: the server's words are English only.
+          : code === "Tickets not available"
+            ? t("detail.soldOutForDate")
+            : apiErrorMessage(error, failedBookingLabel());
   }
 
   /** Apply in the dialog: make the order if there isn't one, apply the code, return the new total. */
