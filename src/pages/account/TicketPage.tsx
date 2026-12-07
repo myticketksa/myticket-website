@@ -154,6 +154,8 @@ export function TicketDetails({
         ? 'refunded'
         : null)
   const canRefund = orderRecord?.canRequestRefund === true && !refundStatus
+  // A trip with an operator refunds on their scale: the amount is said before confirming (7 Dec 2026).
+  const refundQuote = orderRecord?.refundQuote as { percent: number; amount: number } | null | undefined
 
   async function handleRefund() {
     const orderId = extractOrderId(orderRecord)
@@ -376,7 +378,9 @@ export function TicketDetails({
         open={confirmingRefund}
         onOpenChange={setConfirmingRefund}
         title={t('ticket.requestRefund')}
-        description={t('ticket.refundConfirmBody')}
+        description={refundQuote && refundQuote.percent < 100
+          ? t('ticket.refundConfirmPartial', { amount: Number(refundQuote.amount).toFixed(2), percent: refundQuote.percent })
+          : t('ticket.refundConfirmBody')}
       >
         <div className="mt-lg flex flex-wrap justify-end gap-[10px]">
           <Button variant="secondary" size="md" onClick={() => setConfirmingRefund(false)}>
