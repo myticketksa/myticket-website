@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { TripPolicyDialog } from "./TripPolicyDialog";
 import { useTranslation } from "react-i18next";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
@@ -173,6 +174,7 @@ export function BookingModal({
   const [termsAccepted, setTermsAccepted] = useState(false);
   // On its own (owner, 7 Dec 2026): agreeing to their details going to the operator.
   const [consentGiven, setConsentGiven] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
 
   // Reopening starts clean; a half-filled booking from last time is worse than
   // an empty one.
@@ -786,19 +788,13 @@ export function BookingModal({
                 />
                 <span>{t("checkout:checkout.supplierConsentAgree", { name: supplier.name })}</span>
               </label>
-              <div className="mt-xs flex flex-wrap gap-x-md gap-y-xs ps-lg text-[13px]">
-                {([
-                  ["supplierTermsLink", supplier.termsUrl],
-                  ["supplierPrivacyLink", supplier.privacyUrl],
-                  ["supplierPolicyLink", supplier.policyUrl],
-                ] as const)
-                  .filter(([, url]) => url)
-                  .map(([key, url]) => (
-                    <a key={key} href={url!} target="_blank" rel="noopener noreferrer" className="text-ink-brand underline">
-                      {t(`checkout:checkout.${key}`)}
-                    </a>
-                  ))}
+              <div className="mt-xs ps-lg text-[13px]">
+                {/* Our booking & cancellation policy for this trip, never the operator's own pages (7 Dec 2026). */}
+                <button type="button" className="text-ink-brand underline" onClick={() => setPolicyOpen(true)}>
+                  {t("checkout:checkout.supplierPolicyLink")}
+                </button>
               </div>
+              <TripPolicyDialog open={policyOpen} onOpenChange={setPolicyOpen} />
               <p className="mt-xs ps-lg text-[12px] text-ink-muted">
                 {t("checkout:checkout.supplierTermsNote", { name: supplier.name })}
               </p>
