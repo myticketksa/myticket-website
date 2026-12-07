@@ -28,6 +28,8 @@ export const ordersApi = baseApi.injectEndpoints({
           sessionId?: number
           /** The customer ticked a trip operator's terms (Al-Haddad trips). */
           supplierTermsAccepted?: boolean
+          /** ...and agreed to their details being shared with it. */
+          supplierDataConsent?: boolean
           /** The total the customer was shown (a trip operator's prices change by day). */
           expectedAmount?: number
           /** "I'm not a robot" (sports events). */

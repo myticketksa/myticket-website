@@ -79,6 +79,8 @@ export interface BookingModalProps {
     time: string | null;
     lines: BookingLine[];
     supplierTermsAccepted: boolean;
+    /** Its own tick: their details shared with the trip's operator. */
+    supplierDataConsent?: boolean;
     expectedAmount?: number;
     botCheckToken?: string;
     promoCode: string;
@@ -89,7 +91,7 @@ export interface BookingModalProps {
    * and answers with the new total (null when it was refused).
    */
   onApplyPromo?: (
-    booking: { typeId: number; sessionId: number; time: string | null; lines: BookingLine[]; supplierTermsAccepted: boolean; expectedAmount?: number; botCheckToken?: string },
+    booking: { typeId: number; sessionId: number; time: string | null; lines: BookingLine[]; supplierTermsAccepted: boolean; supplierDataConsent?: boolean; expectedAmount?: number; botCheckToken?: string },
     code: string,
   ) => Promise<{ amount: number; before: number } | null>;
   /** The applied code is taken off: the parent cancels the order it made. */
@@ -169,6 +171,8 @@ export function BookingModal({
   const [error, setError] = useState("");
   const [step, setStep] = useState(0);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  // On its own (owner, 7 Dec 2026): agreeing to their details going to the operator.
+  const [consentGiven, setConsentGiven] = useState(false);
 
   // Reopening starts clean; a half-filled booking from last time is worse than
   // an empty one.
@@ -185,6 +189,7 @@ export function BookingModal({
     setError("");
     setStep(0);
     setTermsAccepted(false);
+    setConsentGiven(false);
     onSessionChange?.(initialSession);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -289,7 +294,7 @@ export function BookingModal({
       if (holderDetails && !lines.every(holderComplete)) return t("detail.holderDetailsRequired");
       return "";
     }
-    if (index === 2 && supplier && !termsAccepted) return t("checkout:checkout.supplierTermsRequired");
+    if (index === 2 && supplier && (!termsAccepted || !consentGiven)) return t("checkout:checkout.supplierTermsRequired");
     if (index === 2 && botCheckSiteKey && !botToken && !appliedPromo) return t("detail.botCheckRequired");
     return "";
   }
@@ -318,7 +323,7 @@ export function BookingModal({
   async function applyPromo() {
     const code = promoCode.trim();
     if (!code || !onApplyPromo || applyingPromo) return;
-    if (supplier && !termsAccepted) return setError(t("checkout:checkout.supplierTermsRequired"));
+    if (supplier && (!termsAccepted || !consentGiven)) return setError(t("checkout:checkout.supplierTermsRequired"));
     if (botCheckSiteKey && !botToken) return setError(t("detail.botCheckRequired"));
     for (let index = 0; index < STEPS.length - 1; index += 1) {
       const message = validate(index);
@@ -330,7 +335,7 @@ export function BookingModal({
     setError("");
     setApplyingPromo(true);
     const result = await onApplyPromo(
-      { typeId: typeId!, sessionId: sessionId!, time, lines, supplierTermsAccepted: termsAccepted, expectedAmount: supplier ? subtotal : undefined, botCheckToken: botToken ?? undefined },
+      { typeId: typeId!, sessionId: sessionId!, time, lines, supplierTermsAccepted: termsAccepted, supplierDataConsent: consentGiven, expectedAmount: supplier ? subtotal : undefined, botCheckToken: botToken ?? undefined },
       code,
     );
     setApplyingPromo(false);
@@ -358,6 +363,7 @@ export function BookingModal({
       time,
       lines,
       supplierTermsAccepted: termsAccepted,
+      supplierDataConsent: consentGiven,
       expectedAmount: supplier ? subtotal : undefined,
       botCheckToken: botToken ?? undefined,
       promoCode: freeEntry ? "" : (appliedPromo?.code ?? promoCode.trim()),
@@ -740,9 +746,22 @@ export function BookingModal({
             </div>
           )}
 
-          {/* A trip run by another company: its terms, ticked before paying. */}
+          {/* A trip run by another company: what happens after paying (their guest-details
+              form above all, owner 7 Dec 2026), then its terms and, on its own, consent to
+              sharing the customer's details with it — both ticked before paying. */}
           {step === 2 && supplier && (
             <div className="mb-lg">
+              <div className="mb-md rounded-lg border border-border-default p-md">
+                <p className="mb-xs text-[14px] font-semibold text-ink-primary">{t("checkout:checkout.supplierStepsTitle")}</p>
+                <ol className="space-y-xs text-[13px] text-ink-primary">
+                  {(["supplierStep1", "supplierStep2", "supplierStep3"] as const).map((key, i) => (
+                    <li key={key} className="flex items-start gap-sm">
+                      <span className="mt-[1px] inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-primary text-[11px] font-bold text-white">{i + 1}</span>
+                      <span>{t(`checkout:checkout.${key}`, { name: supplier.name })}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
               <label className="flex cursor-pointer items-start gap-sm text-[14px] text-ink-primary">
                 <input
                   type="checkbox"
@@ -754,6 +773,18 @@ export function BookingModal({
                   }}
                 />
                 <span>{t("checkout:checkout.supplierTermsAgree", { name: supplier.name })}</span>
+              </label>
+              <label className="mt-sm flex cursor-pointer items-start gap-sm text-[14px] text-ink-primary">
+                <input
+                  type="checkbox"
+                  className="mt-[3px] h-4 w-4 accent-brand-primary"
+                  checked={consentGiven}
+                  onChange={(event) => {
+                    setConsentGiven(event.target.checked);
+                    setError("");
+                  }}
+                />
+                <span>{t("checkout:checkout.supplierConsentAgree", { name: supplier.name })}</span>
               </label>
               <div className="mt-xs flex flex-wrap gap-x-md gap-y-xs ps-lg text-[13px]">
                 {([

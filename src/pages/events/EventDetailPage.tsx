@@ -472,6 +472,8 @@ export function EventDetailPage() {
     lines: BookingLine[];
     /** A trip run by another company: its terms were ticked. */
     supplierTermsAccepted?: boolean;
+    /** ...and agreed to their details being shared with it (its own tick). */
+    supplierDataConsent?: boolean;
     /** The total the customer was shown (a trip operator's prices change by day). */
     expectedAmount?: number;
     /** "I'm not a robot" (sports events). */
@@ -599,6 +601,7 @@ export function EventDetailPage() {
             ? { seatIds, holdId }
             : {}),
           ...(booking.supplierTermsAccepted ? { supplierTermsAccepted: true } : {}),
+          ...(booking.supplierDataConsent ? { supplierDataConsent: true } : {}),
           ...(booking.expectedAmount != null ? { expectedAmount: booking.expectedAmount } : {}),
           ...(booking.botCheckToken ? { botCheckToken: booking.botCheckToken } : {}),
           beneficiaries: booking.lines.map((line, index) => ({
