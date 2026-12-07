@@ -111,11 +111,11 @@
         "faqs": [
           {
             "q": "When can I get a free refund?",
-            "a": "Each event sets its refund window, shown before you pay. After that, you can still gift the ticket to someone."
+            "a": "Each event sets its refund window, shown before you pay; after that, you can still gift the ticket to someone. Partner operators' trips refund a share that shrinks as departure nears, shown before you pay."
           },
           {
             "q": "How long do refunds take?",
-            "a": "Approved refunds typically return to the original payment method within 3–7 business days."
+            "a": "Wallet refunds are instant. Card refunds take up to 14 working days for mada and 21 working days for credit cards."
           },
           {
             "q": "What if the event is cancelled?",
@@ -262,7 +262,7 @@
           },
           {
             "title": "8 · Refund and cancellation policy",
-            "body": "Refund requests are subject to the event policy set by the organizer, which is shown to the guest before the purchase is completed. If an event is cancelled, the Platform undertakes to return the amount to the guest's wallet or original payment method within a reasonable period\nRefunding payments: where a customer is entitled to a refund of the ticket value under MyTicket's approved cancellation and refund policy, the refund is carried out through the approved electronic payment gateway to the original payment method used to complete the purchase. MyTicket does not retain bank card data.\nThe time it takes for the refunded amount to appear in the customer's account is subject to the processing and settlement procedures of the payment gateway, the card-issuing bank, and the relevant payment network, and may take several business days. MyTicket is not responsible for any delay resulting from the procedures of banks or payment service providers after the refund request has been carried out by the Platform."
+            "body": "Refund requests are subject to the event policy set by the organizer, which is shown to the guest before the purchase is completed. Partner operators' trips follow their own booking and cancellation policy, shown before payment. If an event is cancelled, the Platform undertakes to return the amount to the guest's wallet or original payment method within a reasonable period\nRefunding payments: where a customer is entitled to a refund of the ticket value under MyTicket's approved cancellation and refund policy, the refund is carried out through the approved electronic payment gateway to the original payment method used to complete the purchase. MyTicket does not retain bank card data.\nThe time it takes for the refunded amount to appear in the customer's account is subject to the processing and settlement procedures of the payment gateway, the card-issuing bank, and the relevant payment network, and takes up to 14 working days for mada and 21 working days for credit cards. MyTicket is not responsible for any delay resulting from the procedures of banks or payment service providers after the refund request has been carried out by the Platform."
           },
           {
             "title": "9 · Force majeure",
@@ -428,7 +428,7 @@
           },
           {
             "title": "2 · Cancellations and refunds",
-            "body": "• Each event's organizer sets its refund window, or makes its tickets non-refundable; the window is shown before payment.\n• Ask for a refund in the app or on the website within the window, and follow it from the ticket page.\n• An eligible refund goes back to the wallet, or to the card through the payment gateway. The team only reviews it if the refund through the payment gateway fails.\n• Once a refund is approved, a card payment is sent back through the approved payment gateway.\n• How long the money takes to appear in the customer's account depends on the payment provider and the card's issuing bank.\n• The customer is told when the refund is complete, with its reference number when available.\n• Wallet balance, including money you top up, is for buying on MyTicket only: it can't be withdrawn as cash or refunded to a card or bank account.\n• If the event is cancelled, every paid ticket is refunded to the original payment method or the wallet, with no need to ask, and each buyer is emailed.\n• If the event is postponed, the ticket stays valid for the new date, and you can ask for a full refund whatever the refund window.\n• Unpaid orders are cancelled automatically after 15 minutes."
+            "body": "• Each event's organizer sets its refund window, or makes its tickets non-refundable; the window is shown before payment.\n• Partner operators' trips refund on a scale by the time left before departure: 100% at 4 days or more, 50% from 2 days to under 4, 25% from 24 hours to under 2 days, none under 24 hours. The scale is shown before payment.\n• Ask for a refund in the app or on the website within the window, and follow it from the ticket page.\n• An eligible refund goes back to the wallet, or to the card through the payment gateway. The team only reviews it if the refund through the payment gateway fails.\n• Once a refund is approved, a card payment is sent back through the approved payment gateway.\n• A card refund takes up to 14 working days for mada and 21 working days for credit cards; when it shows depends on the issuing bank.\n• The customer is told when the refund is complete, with its reference number when available.\n• Wallet balance, including money you top up, is for buying on MyTicket only: it can't be withdrawn as cash or refunded to a card or bank account.\n• If the event is cancelled, every paid ticket is refunded to the original payment method or the wallet, with no need to ask, and each buyer is emailed.\n• If the event is postponed, the ticket stays valid for the new date, and you can ask for a full refund whatever the refund window.\n• Unpaid orders are cancelled automatically after 15 minutes."
           },
           {
             "title": "3 · Tickets for sports events",
