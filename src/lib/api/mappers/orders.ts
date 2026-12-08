@@ -553,7 +553,8 @@ export function mapOrderToMyTicket(order: ApiRecord): MyTicketCard {
     id: id || title,
     orderId: String(order.reference ?? order.order_number ?? id),
     title,
-    city: place || '—',
+    // The event's city (Jeddah), not its venue; the venue when the API sends no city.
+    city: (event && localizedString(event.city)) || place || '—',
     startTime: when || '—',
     orderDate,
     meta,
@@ -778,7 +779,8 @@ export function mapOrderToDetailView(
     orderId: String(order.reference ?? order.order_number ?? id),
     title,
     meta: [when, place].filter(Boolean).join(' · ') || '—',
-    city: place || '—',
+    // The event's city (Jeddah), not its venue; the venue when the API sends no city.
+    city: (event && localizedString(event.city)) || place || '—',
     startTime: when || '—',
     cover: localizedString(event?.cover ?? event?.banner ?? order.cover),
     quantity: Number(order.quantity ?? tickets.length) || tickets.length || 1,
