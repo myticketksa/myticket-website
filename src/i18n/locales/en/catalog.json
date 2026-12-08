@@ -398,6 +398,7 @@
     "ticketTypeFor": "Ticket type for ticket {{n}}",
     "seatLabel": "Seat {{seat}}",
     "addAtLeastOne": "Add at least one ticket",
+    "supplierAdultRequired": "A child or infant must travel with at least one adult.",
     "payNow": "Pay {{total}}",
     "getFree_one": "Get 1 free ticket",
     "getFree_other": "Get {{count}} free tickets",

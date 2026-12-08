@@ -401,6 +401,7 @@
     "ticketTypeFor": "نوع التذكرة {{n}}",
     "seatLabel": "المقعد {{seat}}",
     "addAtLeastOne": "أضف تذكرة واحدة على الأقل",
+    "supplierAdultRequired": "يجب أن يرافق الطفل أو الرضيع شخص بالغ واحد على الأقل.",
     "payNow": "ادفع {{total}}",
     "getFree_zero": "احصل على تذاكر مجانية",
     "getFree_one": "احصل على تذكرة مجانية",

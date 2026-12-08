@@ -45,6 +45,8 @@ export type SeatOption = {
 
 export type BookingLine = {
   name: string;
+  /** A supplier's trip mixes guest kinds in one booking: each guest's own type. */
+  typeId?: number;
   seatId?: number;
   /** A sports ticket's holder (Ministry of Sport rules): ISO country codes, YYYY-MM-DD. */
   nationality?: string;
@@ -248,15 +250,35 @@ export function BookingModal({
   const chosenType = types.find((type) => type.id === typeId);
   // A supplier's trip costs that time's price, not the "from" price on its
   // type; a whole-boat charter is priced as one adult.
-  const slotPrice = chosenType?.supplierGuest && activeSlot?.prices
-    ? activeSlot.prices[chosenType.supplierGuest === "boat" ? "adult" : chosenType.supplierGuest] ?? activeSlot.prices.adult
-    : undefined;
-  const unitPrice = slotPrice ?? chosenType?.price ?? types[0]?.price ?? 0;
+  const priceOf = (type: (typeof types)[number] | undefined) => {
+    const slotPrice = type?.supplierGuest && activeSlot?.prices
+      ? activeSlot.prices[type.supplierGuest === "boat" ? "adult" : type.supplierGuest] ?? activeSlot.prices.adult
+      : undefined;
+    return slotPrice ?? type?.price ?? types[0]?.price ?? 0;
+  };
+  const unitPrice = priceOf(chosenType);
+  // An Al-Haddad trip with adults, children and infants (8 Dec 2026: one type
+  // for every guest meant a family couldn't book): a count for each kind.
+  const mixGuests = Boolean(supplier) && selectableTypes.length > 1 && selectableTypes.every((type) => type.supplierGuest && type.supplierGuest !== "boat");
+  const lineType = (line: BookingLine) => types.find((type) => type.id === (line.typeId ?? typeId));
+  const countOf = (id: number) => lines.filter((line) => (line.typeId ?? typeId) === id).length;
+  function setCount(id: number, count: number) {
+    setLines((current) => {
+      const others = current.filter((line) => (line.typeId ?? typeId) !== id);
+      const mine = current.filter((line) => (line.typeId ?? typeId) === id).slice(0, count);
+      while (mine.length < count) mine.push({ name: "", typeId: id });
+      // Kept in the order of the types, so each guest lines up with their ticket.
+      return [...others, ...mine].sort(
+        (a, b) => selectableTypes.findIndex((type) => type.id === (a.typeId ?? typeId)) - selectableTypes.findIndex((type) => type.id === (b.typeId ?? typeId)),
+      );
+    });
+    setError("");
+  }
   // The price already has the night's offer in it — ticket types are read from
   // the chosen session, which reports `discountedPrice`. Subtracting the offer
   // again charged 59 for a ticket priced 84. The offer is shown as information,
   // never applied twice.
-  const subtotal = unitPrice * lines.length;
+  const subtotal = mixGuests ? lines.reduce((sum, line) => sum + priceOf(lineType(line)), 0) : unitPrice * lines.length;
   const offerDiscount = 0;
   // After Apply the API's own figures are used: what the order cost and what
   // it costs now are what will be charged.
@@ -287,6 +309,8 @@ export function BookingModal({
     }
     if (index === 1) {
       if (lines.length === 0) return t("detail.addAtLeastOne");
+      if (mixGuests && lines.some((line) => lineType(line)?.supplierGuest !== "adult") && !lines.some((line) => lineType(line)?.supplierGuest === "adult"))
+        return t("detail.supplierAdultRequired");
       if (assignedSeating) {
         if (lines.some((line) => line.seatId == null))
           return t("detail.seatRequired");
@@ -426,7 +450,7 @@ export function BookingModal({
             ))}
           </ol>
 
-          {step === 0 && selectableTypes.length > 1 && (
+          {step === 0 && selectableTypes.length > 1 && !mixGuests && (
             <fieldset className="mb-lg flex flex-col gap-xs">
               <legend className="mb-xs text-[13px] font-semibold text-ink-primary">
                 {t("detail.reservationType")}
@@ -495,7 +519,50 @@ export function BookingModal({
             />
           )}
 
-          {step === 1 && (
+          {step === 1 && mixGuests && (
+            <div className="mb-lg flex flex-col gap-[6px]">
+              {selectableTypes.map((type) => {
+                const count = countOf(type.id);
+                return (
+                  <div key={type.id} className="flex items-center justify-between gap-md rounded-[14px] border border-border-default bg-surface-default px-[14px] py-[10px]">
+                    <span className="flex flex-col">
+                      <span className="text-[14px] font-semibold text-ink-primary">{type.name}</span>
+                      <span className="ltr-run text-[12.5px] text-ink-secondary">{formatMoneySar(priceOf(type))}</span>
+                    </span>
+                    <div className="flex items-center gap-[10px]">
+                      <button
+                        type="button"
+                        aria-label={`${t("detail.removeTicket")} — ${type.name}`}
+                        disabled={count === 0}
+                        onClick={() => setCount(type.id, count - 1)}
+                        className={cn(
+                          "flex size-[34px] items-center justify-center rounded-[12px] border border-border-default",
+                          count > 0 ? "text-ink-primary" : "cursor-not-allowed text-ink-disabled",
+                        )}
+                      >
+                        <MinusIcon size={16} />
+                      </button>
+                      <span className="ltr-run min-w-[1.5ch] text-center text-[15px] font-semibold tabular-nums text-ink-primary">{count}</span>
+                      <button
+                        type="button"
+                        aria-label={`${t("detail.addTicket")} — ${type.name}`}
+                        disabled={!canAdd}
+                        onClick={() => setCount(type.id, count + 1)}
+                        className={cn(
+                          "flex size-[34px] items-center justify-center rounded-[12px] border border-border-default",
+                          canAdd ? "text-ink-primary" : "cursor-not-allowed text-ink-disabled",
+                        )}
+                      >
+                        <PlusIcon size={16} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {step === 1 && !mixGuests && (
             <div className="mb-lg flex items-center justify-between gap-md">
               <span className="text-[14px] font-semibold text-ink-primary">
                 {t("detail.ticketsNumber")}
@@ -560,7 +627,9 @@ export function BookingModal({
                   className="mb-sm flex flex-col gap-xs rounded-[14px] border border-border-default bg-surface-default p-[14px]"
                 >
                   <span className="text-[13px] font-semibold text-ink-primary">
-                    {t("detail.ticketNumber", { n: index + 1 })}
+                    {mixGuests
+                      ? `${lineType(line)?.name ?? ""} ${lines.slice(0, index + 1).filter((other) => lineType(other)?.id === lineType(line)?.id).length}`
+                      : t("detail.ticketNumber", { n: index + 1 })}
                   </span>
                   <TextInput
                     value={line.name}
@@ -641,14 +710,14 @@ export function BookingModal({
                   {formatRange(activeSession, locale)}
                 </p>
               ) : null}
-              <div className="flex items-center justify-between gap-md text-[14px]">
-                <span className="text-ink-primary">
-                  {types.find((type) => type.id === typeId)?.name ?? ""}
-                </span>
-                <span className="ltr-run text-ink-secondary">
-                  {lines.length} × {formatMoneySar(unitPrice)}
-                </span>
-              </div>
+              {(mixGuests ? selectableTypes.filter((type) => countOf(type.id) > 0) : types.filter((type) => type.id === typeId)).map((type) => (
+                <div key={type.id} className="flex items-center justify-between gap-md text-[14px]">
+                  <span className="text-ink-primary">{type.name}</span>
+                  <span className="ltr-run text-ink-secondary">
+                    {mixGuests ? countOf(type.id) : lines.length} × {formatMoneySar(priceOf(type))}
+                  </span>
+                </div>
+              ))}
               <ul className="flex flex-col gap-[4px] border-t border-border-default pt-[8px] text-[13px] text-ink-secondary">
                 {lines.map((line, index) => {
                   const seat = seats.find((option) => option.id === line.seatId);

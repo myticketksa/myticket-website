@@ -590,13 +590,17 @@ export function EventDetailPage() {
           sessionId: booking.sessionId,
           ticketId: booking.typeId,
           quantity: booking.lines.length,
-          items: [
-            {
-              ticketId: booking.typeId,
-              quantity: booking.lines.length,
-              ...(booking.time ? { sessionId: booking.sessionId, time: booking.time } : {}),
-            },
-          ],
+          // One item per ticket type, in the order of the guests (a trip's
+          // adults, children and infants in one booking, 8 Dec 2026).
+          items: booking.lines
+            .reduce<{ ticketId: number; quantity: number }[]>((items, line) => {
+              const ticketId = line.typeId ?? booking.typeId;
+              const last = items[items.length - 1];
+              if (last && last.ticketId === ticketId) last.quantity += 1;
+              else items.push({ ticketId, quantity: 1 });
+              return items;
+            }, [])
+            .map((item) => ({ ...item, ...(booking.time ? { sessionId: booking.sessionId, time: booking.time } : {}) })),
           ...(assigned && seatIds.length
             ? { seatIds, holdId }
             : {}),
