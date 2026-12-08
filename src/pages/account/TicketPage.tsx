@@ -279,6 +279,8 @@ export function TicketDetails({
                     [t('ticket.fieldStartTime'), detail?.startTime ?? '—'],
                     [t('ticket.fieldTicketNumber'), ticketNo],
                     [t('ticket.fieldSeat'), seat?.seat ?? '—'],
+                    // The trip it's for, inside the event (8 Dec 2026: the ticket didn't say).
+                    ...(seat?.activity ? [[t('ticket.fieldActivity'), seat.activity]] : []),
                     [t('ticket.fieldTicketType'), seat?.ticketTypeLabel ?? '—'],
                     // Where and when it enters, and who to ask (Ministry of Sport rules).
                     ...(seat?.gate && seat.gate !== '—' ? [[t('ticket.fieldGate'), seat.gate]] : []),

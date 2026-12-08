@@ -20,6 +20,8 @@ export const PrintableTicket = forwardRef<
     [t('ticket.fieldName'), seat?.holderName],
     ...holderRows(seat?.holder, t),
     [t('ticket.fieldTicketNumber'), ticketNo],
+    // The trip it's for, inside the event (8 Dec 2026: the ticket didn't say).
+    ...(seat?.activity ? [[t('ticket.fieldActivity'), seat.activity]] : []),
     [t('ticket.fieldTicketType'), seat?.ticketTypeLabel],
     [t('ticket.fieldBlock'), seat?.block],
     [t('ticket.fieldRow'), seat?.row],

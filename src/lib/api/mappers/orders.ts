@@ -583,6 +583,8 @@ export function mapOrderToMyTicket(order: ApiRecord): MyTicketCard {
 export type OrderTicketSeatView = {
   id: string
   ticketTypeLabel: string
+  /** The activity inside the event it's for (an Al-Haddad trip); empty when none. */
+  activity?: string
   scanStatus: string
   gate: string
   block: string
@@ -714,6 +716,7 @@ export function mapOrderToDetailView(
       return {
         id: ticketId,
         ticketTypeLabel: localizedString(ticket.ticketType ?? ticket.ticket_type, tierName),
+        activity: localizedString(ticket.activity),
         scanStatus: localizedString(ticket.scanStatus ?? ticket.scan_status, payment),
         // The ticket type's gate, else the seat's.
         gate: localizedString(ticket.gate) || (hasSeat ? seatField(seat, 'gate') || '—' : '—'),

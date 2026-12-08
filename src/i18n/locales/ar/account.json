@@ -191,6 +191,7 @@
     "fieldStartTime": "وقت البداية",
     "fieldTicketNumber": "رقم التذكرة",
     "fieldTicketType": "نوع التذكرة",
+    "fieldActivity": "النشاط",
     "fieldPaymentMethod": "طريقة الدفع",
     "fieldReservationDate": "تاريخ الحجز",
     "gift": "إهداء",

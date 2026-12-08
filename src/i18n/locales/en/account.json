@@ -191,6 +191,7 @@
     "fieldStartTime": "START TIME",
     "fieldTicketNumber": "TICKET NO.",
     "fieldTicketType": "TICKET TYPE",
+    "fieldActivity": "ACTIVITY",
     "fieldPaymentMethod": "PAYMENT METHOD",
     "fieldReservationDate": "RESERVATION DATE",
     "gift": "Gift",
