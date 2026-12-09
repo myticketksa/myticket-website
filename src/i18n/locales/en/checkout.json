@@ -103,7 +103,7 @@
     "promoApplied": "Promo applied",
     "promoFailed": "Promo could not be applied",
     "methods": {
-      "card": "Debit or credit card",
+      "card": "mada or credit card",
       "cardSub": "Mada, Visa, Mastercard, Amex",
       "apple": "Apple Pay",
       "appleSub": "Pay with Face ID on this device",
