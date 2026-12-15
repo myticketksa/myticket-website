@@ -1299,7 +1299,7 @@ function ActivityList({
               {expanded ? (
                 <div id={panelId} className="flex flex-col gap-md border-t border-border-default px-lg pb-lg pt-md">
                   {activity.image ? (
-                    <img src={activity.image} alt="" className="h-[180px] w-full rounded-[14px] object-cover" loading="lazy" />
+                    <img src={activity.image} alt="" className="aspect-[16/9] w-full max-w-[560px] rounded-[14px] object-cover" loading="lazy" />
                   ) : null}
                   {activity.description ? (
                     <p className="whitespace-pre-line text-[14px] leading-[1.6] text-ink-body">{activity.description}</p>
