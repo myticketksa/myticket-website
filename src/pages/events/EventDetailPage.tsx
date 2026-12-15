@@ -1305,8 +1305,8 @@ function ActivityList({
               {expanded ? (
                 <div id={panelId} className="flex flex-col gap-md border-t border-border-default px-lg pb-lg pt-md">
                   {activity.image ? (
-                    <button type="button" onClick={() => setPreview(activity.image ?? null)} aria-label={t("detail.viewPhoto")} className="block w-full max-w-[560px] cursor-zoom-in">
-                      <img src={activity.image} alt="" className="aspect-[16/9] w-full rounded-[14px] object-cover" loading="lazy" />
+                    <button type="button" onClick={() => setPreview(activity.image ?? null)} aria-label={t("detail.viewPhoto")} className="block max-w-[560px] cursor-zoom-in">
+                      <img src={activity.image} alt="" className="h-auto max-h-[420px] w-auto max-w-full rounded-[14px]" loading="lazy" />
                     </button>
                   ) : null}
                   {activity.description ? (
