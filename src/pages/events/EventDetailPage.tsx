@@ -297,6 +297,8 @@ export function EventDetailPage() {
 
   const eventSource =
     apiDetail && Object.keys(apiDetail).length > 0 ? apiDetail : undefined;
+  // The event's city (Jeddah), beside its venue and on each activity (owner, 15 Dec 2026).
+  const cityName = localizedString((eventSource as Record<string, unknown> | undefined)?.city);
   const seatingType = resolveSeatingType(
     eventSource ?? resolveEventFromList(apiEvents, slugOrId),
   );
@@ -940,7 +942,7 @@ export function EventDetailPage() {
             <div className="flex flex-wrap items-center justify-between gap-md">
               <p className="flex min-w-0 items-center gap-sm text-[14px] text-ink-secondary">
                 <MapPinIcon size={18} className="shrink-0 text-ink-brand" />
-                {venueFromApi || display.venue}
+                {[venueFromApi || display.venue, cityName && !(venueFromApi || display.venue || "").includes(cityName) ? cityName : ""].filter(Boolean).join(getActiveLocale() === "ar" ? "، " : ", ")}
               </p>
               {mapsHref ? (
                 <a
@@ -983,6 +985,7 @@ export function EventDetailPage() {
           {listsActivities ? (
             <ActivityList
               activities={activities}
+              city={cityName}
               sessions={allSessions}
               types={apiTicketTypes}
               onBook={(id) => {
@@ -1239,12 +1242,14 @@ function nextOpening(activity: EventActivity, sessions: EventSession[]): Date | 
  */
 function ActivityList({
   activities,
+  city,
   sessions,
   types,
   onBook,
   disabled,
 }: {
   activities: EventActivity[];
+  city?: string;
   sessions: EventSession[];
   types: { id: number; name: string; price: number; detail?: string; supplierGuest?: string }[];
   onBook: (activityId: number) => void;
@@ -1292,6 +1297,12 @@ function ActivityList({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-bold text-ink-brand">{activity.name}</span>
                   <span className="block text-[13px] text-ink-secondary">{activitySchedule(activity, t, locale)}</span>
+                  {city ? (
+                    <span className="mt-[2px] flex items-center gap-[4px] text-[13px] text-ink-secondary">
+                      <MapPinIcon size={14} className="shrink-0 text-ink-brand" />
+                      {city}
+                    </span>
+                  ) : null}
                   {from != null ? (
                     <span className="mt-[2px] block text-[13px] font-semibold text-ink-primary">
                       {t("detail.activityFrom", { price: formatMoneySar(from) })}
