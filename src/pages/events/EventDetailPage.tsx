@@ -1229,9 +1229,11 @@ function nextOpening(activity: EventActivity, sessions: EventSession[]): Date | 
 }
 
 /**
- * The event's activities ("فئات التذاكر"), as the app lists them: a date
- * badge with the next day it runs beside a card with its name, days and
- * times, and its lowest price. A row opens the booking for that activity.
+ * The event's activities ("فئات التذاكر"): a date badge with the next day it
+ * runs beside its name, days, times and lowest price. A row opens in place to
+ * show the activity in full — its photo, description, the price of each kind
+ * of guest and who runs it — with its own Book button (owner, 15 Dec 2026:
+ * a flat list that jumped straight to booking showed too little).
  */
 function ActivityList({
   activities,
@@ -1248,25 +1250,22 @@ function ActivityList({
 }) {
   const { t } = useTranslation(["catalog", "common"]);
   const locale = getActiveLocale() === "ar" ? "ar-SA" : "en-SA";
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <section className="flex flex-col gap-md">
       <h2 className="text-[20px] font-bold text-ink-primary">{t("detail.activitiesTitle")}</h2>
       {activities.map((activity) => {
         // An infant riding free on a supplier's trip would make it look free.
         const own = types.filter((type) => activity.ticketTypeIds.includes(type.id) && type.supplierGuest !== "infant");
+        const allTypes = types.filter((type) => activity.ticketTypeIds.includes(type.id));
         const next = nextOpening(activity, sessions);
         const from = own.length ? Math.min(...own.map((type) => type.price)) : null;
+        const expanded = open === activity.id;
+        const panelId = `activity-${activity.id}`;
         return (
-          <button
-            key={activity.id}
-            type="button"
-            disabled={disabled}
-            onClick={() => onBook(activity.id)}
-            className="group flex items-stretch gap-[10px] text-start disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <div key={activity.id} className="flex items-stretch gap-[10px]">
             <span
-              className={`${activity.image ? "bg-cover bg-center" : "bg-brand-gradient"} relative flex w-[68px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-[16px] py-sm text-white`}
-              // Its own photo, with the next date over it.
+              className={`${activity.image ? "bg-cover bg-center" : "bg-brand-gradient"} relative flex w-[68px] shrink-0 flex-col items-center justify-center self-start overflow-hidden rounded-[16px] py-sm text-white`}
               style={activity.image ? { backgroundImage: `linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), url("${activity.image}")` } : undefined}
             >
               <span className="ltr-run text-[22px] font-bold leading-none">
@@ -1276,24 +1275,64 @@ function ActivityList({
                 {next ? next.toLocaleDateString(locale, { month: "long", timeZone: "Asia/Riyadh" }) : ""}
               </span>
             </span>
-            <span className="flex min-w-0 flex-1 items-center gap-md rounded-[18px] border border-border-default bg-surface-default px-lg py-md transition-colors group-hover:border-border-brand">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-bold text-ink-brand">{activity.name}</span>
-                <span className="block text-[13px] text-ink-secondary">{activitySchedule(activity, t, locale)}</span>
-                {activity.description ? (
-                  <span className="mt-[2px] block text-[13px] text-ink-body">{activity.description}</span>
-                ) : null}
-                {from != null ? (
-                  <span className="mt-[2px] block text-[13px] font-semibold text-ink-primary">
-                    {t("detail.activityFrom", { price: formatMoneySar(from) })}
-                  </span>
-                ) : null}
-              </span>
-              <span aria-hidden className="text-[22px] text-ink-brand">
-                {getActiveLocale() === "ar" ? "‹" : "›"}
-              </span>
-            </span>
-          </button>
+            <div className={`min-w-0 flex-1 rounded-[18px] border bg-surface-default transition-colors ${expanded ? "border-border-brand" : "border-border-default hover:border-border-brand"}`}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                onClick={() => setOpen(expanded ? null : activity.id)}
+                className="flex w-full items-center gap-md px-lg py-md text-start"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-bold text-ink-brand">{activity.name}</span>
+                  <span className="block text-[13px] text-ink-secondary">{activitySchedule(activity, t, locale)}</span>
+                  {from != null ? (
+                    <span className="mt-[2px] block text-[13px] font-semibold text-ink-primary">
+                      {t("detail.activityFrom", { price: formatMoneySar(from) })}
+                    </span>
+                  ) : null}
+                </span>
+                <span aria-hidden className={`text-[20px] text-ink-brand transition-transform ${expanded ? "rotate-180" : ""}`}>
+                  ⌄
+                </span>
+              </button>
+              {expanded ? (
+                <div id={panelId} className="flex flex-col gap-md border-t border-border-default px-lg pb-lg pt-md">
+                  {activity.image ? (
+                    <img src={activity.image} alt="" className="h-[180px] w-full rounded-[14px] object-cover" loading="lazy" />
+                  ) : null}
+                  {activity.description ? (
+                    <p className="whitespace-pre-line text-[14px] leading-[1.6] text-ink-body">{activity.description}</p>
+                  ) : null}
+                  {allTypes.length > 0 ? (
+                    <ul className="flex flex-col gap-[6px]">
+                      {allTypes.map((type) => (
+                        <li key={type.id} className="flex items-center justify-between gap-md text-[14px]">
+                          <span className="text-ink-primary">{type.name}</span>
+                          <span className="ltr-run text-ink-secondary">
+                            {type.supplierGuest ? t("detail.activityFrom", { price: formatMoneySar(type.price) }) : formatMoneySar(type.price)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[13px] text-ink-secondary">{t("detail.activityNoPrices")}</p>
+                  )}
+                  {activity.supplier ? (
+                    <p className="text-[13px] text-ink-secondary">{t("detail.activityRunBy", { name: activity.supplier.name })}</p>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={disabled || allTypes.length === 0}
+                    onClick={() => onBook(activity.id)}
+                    className="self-start rounded-[12px] bg-brand-gradient px-xl py-sm text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {t("detail.bookNow")}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
         );
       })}
     </section>

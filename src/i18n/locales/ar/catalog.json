@@ -458,7 +458,9 @@
     "holderDetailsRequired": "لتذاكر الفعاليات الرياضية، أدخل لكل حامل تذكرة الاسم كما هو مكتوب في الهوية، والجنسية وبلد الإقامة وتاريخ الميلاد والجنس.",
     "botCheckRequired": "أكّد أولاً أنك لست روبوتاً.",
     "attendeeNameRequired": "الاسم الكامل (مطلوب)",
-    "attendeeNameAsId": "الاسم كما هو مكتوب في الهوية"
+    "attendeeNameAsId": "الاسم كما هو مكتوب في الهوية",
+    "activityNoPrices": "لا أسعار لهذا النشاط حالياً.",
+    "activityRunBy": "يُنظّمه {{name}}"
   },
   "search": {
     "title": "بحث",
