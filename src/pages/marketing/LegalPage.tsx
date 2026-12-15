@@ -113,7 +113,14 @@ export function LegalPage() {
               >
                 <h2 className="text-[18px] font-bold text-ink-primary">{section.title}</h2>
                 <p className="mt-[10px] text-[14.5px] leading-[1.7] whitespace-pre-line text-ink-secondary">
-                  {section.body}
+                  {/* Temporary (15 Dec 2026): lines starting "^^" were updated from the
+                      approved policy document and are highlighted for review. */}
+                  {section.body.split('\n').map((line, index, lines) => (
+                    <span key={index}>
+                      {line.startsWith('^^') ? <mark className="rounded-[3px] bg-yellow-200 px-[2px] text-ink-primary">{line.slice(2)}</mark> : line}
+                      {index < lines.length - 1 ? '\n' : null}
+                    </span>
+                  ))}
                 </p>
               </article>
             ))}
