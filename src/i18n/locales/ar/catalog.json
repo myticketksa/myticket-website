@@ -460,7 +460,8 @@
     "attendeeNameRequired": "الاسم الكامل (مطلوب)",
     "attendeeNameAsId": "الاسم كما هو مكتوب في الهوية",
     "activityNoPrices": "لا أسعار لهذا النشاط حالياً.",
-    "activityRunBy": "يُنظّمه {{name}}"
+    "activityRunBy": "يُنظّمه {{name}}",
+    "viewPhoto": "عرض الصورة"
   },
   "search": {
     "title": "بحث",

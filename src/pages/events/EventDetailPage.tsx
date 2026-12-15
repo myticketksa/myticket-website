@@ -1,3 +1,5 @@
+import Lightbox from "yet-another-react-lightbox";
+import "yet-another-react-lightbox/styles.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -1251,8 +1253,12 @@ function ActivityList({
   const { t } = useTranslation(["catalog", "common"]);
   const locale = getActiveLocale() === "ar" ? "ar-SA" : "en-SA";
   const [open, setOpen] = useState<number | null>(null);
+  // Its photo full size, in the same viewer as the event's gallery.
+  const [preview, setPreview] = useState<string | null>(null);
   return (
     <section className="flex flex-col gap-md">
+      <Lightbox open={preview !== null} close={() => setPreview(null)} slides={preview ? [{ src: preview }] : []}
+        render={{ buttonPrev: () => null, buttonNext: () => null }} carousel={{ finite: true }} controller={{ closeOnBackdropClick: true }} />
       <h2 className="text-[20px] font-bold text-ink-primary">{t("detail.activitiesTitle")}</h2>
       {activities.map((activity) => {
         // An infant riding free on a supplier's trip would make it look free.
@@ -1299,7 +1305,9 @@ function ActivityList({
               {expanded ? (
                 <div id={panelId} className="flex flex-col gap-md border-t border-border-default px-lg pb-lg pt-md">
                   {activity.image ? (
-                    <img src={activity.image} alt="" className="aspect-[16/9] w-full max-w-[560px] rounded-[14px] object-cover" loading="lazy" />
+                    <button type="button" onClick={() => setPreview(activity.image ?? null)} aria-label={t("detail.viewPhoto")} className="block w-full max-w-[560px] cursor-zoom-in">
+                      <img src={activity.image} alt="" className="aspect-[16/9] w-full rounded-[14px] object-cover" loading="lazy" />
+                    </button>
                   ) : null}
                   {activity.description ? (
                     <p className="whitespace-pre-line text-[14px] leading-[1.6] text-ink-body">{activity.description}</p>

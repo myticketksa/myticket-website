@@ -453,7 +453,8 @@
     "attendeeNameRequired": "Full name (required)",
     "attendeeNameAsId": "Name as written on your ID",
     "activityNoPrices": "No prices for this activity yet.",
-    "activityRunBy": "Run by {{name}}"
+    "activityRunBy": "Run by {{name}}",
+    "viewPhoto": "View photo"
   },
   "search": {
     "title": "Search",
