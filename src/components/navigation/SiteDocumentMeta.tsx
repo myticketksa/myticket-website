@@ -56,6 +56,7 @@ const TITLE_RULES: { pattern: string; titleKey: string }[] = [
   { pattern: "/support/new", titleKey: "titles.newSupportCase" },
   { pattern: "/support/chat", titleKey: "titles.supportChat" },
   { pattern: "/about", titleKey: "titles.about" },
+  { pattern: "/services", titleKey: "titles.services" },
   { pattern: "/help", titleKey: "titles.help" },
   { pattern: "/legal", titleKey: "titles.legal" },
 

@@ -15,6 +15,9 @@ import { Logo } from "./Logo";
 import { SOCIAL_LINKS } from "./socialLinks";
 
 const LEGAL = [
+  // As the app's menu has them (16 Dec 2026).
+  { key: "about" as const, href: "/about" },
+  { key: "services" as const, href: "/services" },
   { key: "terms" as const, href: "/legal" },
   { key: "privacy" as const, href: "/legal" },
   { key: "cookies" as const, href: "/legal" },

@@ -801,5 +801,25 @@
   "links": {
     "title": "Tickets for concerts, festivals and events across Saudi Arabia",
     "website": "Book on myticket.sa"
+  },
+  "services": {
+    "eyebrow": "MyTicket",
+    "title": "Our services",
+    "lede": "Everything you can do on MyTicket, on the website and in the app.",
+    "events": {
+      "title": "Events",
+      "body": "Book tickets for concerts, festivals, sports, theatre and more, with a real QR code for entry and clear refund rules before you pay.",
+      "cta": "Browse events"
+    },
+    "talents": {
+      "title": "Talents",
+      "body": "Discover performers, follow them, and see where they're on next.",
+      "cta": "Discover talents"
+    },
+    "experiences": {
+      "title": "Experiences",
+      "body": "Tours, landmarks and things to do across the Kingdom.",
+      "cta": "Explore experiences"
+    }
   }
 }

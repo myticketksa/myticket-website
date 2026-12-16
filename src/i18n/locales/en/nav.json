@@ -51,7 +51,7 @@
     "terms": "Terms of service",
     "privacy": "Privacy policy",
     "cookies": "Cookie policy",
-    "about": "About",
+    "about": "About us",
     "help": "Help",
     "legal": "Legal",
     "wallet": "Wallet",
@@ -59,6 +59,7 @@
     "saved": "Saved",
     "copyright": "© {{year}} MyTicket. All prices in Saudi Riyals (SAR).",
     "madeInKsa": "Dammam, Kingdom of Saudi Arabia",
-    "social": "Follow us"
+    "social": "Follow us",
+    "services": "Our services"
   }
 }

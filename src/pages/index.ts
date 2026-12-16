@@ -35,6 +35,7 @@ export { ApplyOrganizerPage } from "./forms/ApplyOrganizerPage";
 export { ApplyTalentPage } from "./forms/ApplyTalentPage";
 export { ApplicationSubmittedPage } from "./forms/ApplicationSubmittedPage";
 export { AboutPage } from "./marketing/AboutPage";
+export { ServicesPage } from "./marketing/ServicesPage";
 export { HelpPage } from "./marketing/HelpPage";
 export { LegalPage } from "./marketing/LegalPage";
 export { PrivacyPolicyPage } from "./marketing/PrivacyPolicyPage";
