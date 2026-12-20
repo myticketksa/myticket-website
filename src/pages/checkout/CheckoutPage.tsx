@@ -35,6 +35,7 @@ import {
   type HeldSeatSnapshot,
 } from "@/lib/purchase/holdSession";
 import { toPaymentBrand } from "@/lib/purchase/paymentBrand";
+import { bookingKeyFor } from "@/lib/purchase/bookingKey";
 
 type PaymentMethod = "card" | "apple" | "wallet";
 
@@ -89,6 +90,7 @@ export function CheckoutPage() {
   const [applyPromo, promoState] = useApplyPromoCodeMutation();
   const [releaseHold] = useReleaseHoldMutation();
   const paidRef = useRef(false);
+  const bookingKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("card");
   const [acceptRefund, setAcceptRefund] = useState(true);
 
@@ -318,7 +320,7 @@ export function CheckoutPage() {
 
     const created = await createOrder({
       eventId,
-      body,
+      body: { ...body, requestKey: bookingKeyFor(bookingKeyRef, { eventId, sessionId, items, seatIds: freeSeating ? null : seatIds, beneficiaries: body.beneficiaries }) },
     }).unwrap();
 
     const orderId = Number(created.id ?? created.orderId ?? created.order_id);

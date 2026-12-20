@@ -47,6 +47,7 @@ import {
   buildPaymentReturnUrl,
 } from "@/lib/purchase/paymentReturn";
 import { toPaymentBrand, type BookingPaymentMethod } from "@/lib/purchase/paymentBrand";
+import { bookingKeyFor } from "@/lib/purchase/bookingKey";
 import {
   clearHoldSession,
   startPurchaseForEvent,
@@ -499,6 +500,7 @@ export function EventDetailPage() {
     /** What it cost before any code. */
     before: number;
   } | null>(null);
+  const bookingKeyRef = useRef<{ signature: string; key: string } | null>(null);
   /** Bumped when the pending order is cancelled, so the dialog drops its promo. */
   const [promoResetSignal, setPromoResetSignal] = useState(0);
   const [botCheckResetSignal, setBotCheckResetSignal] = useState(0);
@@ -612,6 +614,8 @@ export function EventDetailPage() {
           ...(booking.supplierDataConsent ? { supplierDataConsent: true } : {}),
           ...(booking.expectedAmount != null ? { expectedAmount: booking.expectedAmount } : {}),
           ...(booking.botCheckToken ? { botCheckToken: booking.botCheckToken } : {}),
+          // Not the hold or robot check: those are new on every try of the same booking.
+          requestKey: bookingKeyFor(bookingKeyRef, { resolvedId, lines: booking.lines, sessionId: booking.sessionId, time: booking.time, typeId: booking.typeId }),
           beneficiaries: booking.lines.map((line, index) => ({
             quantity_id: index + 1,
             // Optional: a ticket left without a name carries the account's;

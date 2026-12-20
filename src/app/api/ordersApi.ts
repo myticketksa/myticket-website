@@ -34,6 +34,8 @@ export const ordersApi = baseApi.injectEndpoints({
           expectedAmount?: number
           /** "I'm not a robot" (sports events). */
           botCheckToken?: string
+          /** This booking's one-time key: sent again, the same order comes back. */
+          requestKey?: string
         }
       }
     >({
