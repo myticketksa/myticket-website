@@ -1,0 +1,35 @@
+name: Publish test website
+
+# Every push to `test` rebuilds test.myticket.sa. Production is never touched:
+# the key used here can only write to the test website's folder.
+on:
+  push:
+    branches: [test]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-site
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:test
+      - name: Copy to test.myticket.sa
+        env:
+          SSH_KEY: ${{ secrets.TEST_DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.TEST_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -rlz --chmod=D755,F644 -e "ssh -i ~/.ssh/deploy_key" dist-test/ testdeploy@72.62.58.90:
