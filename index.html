@@ -11,7 +11,8 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-RTS6FL14R4');
+      // Only the real site is counted, not the test one.
+      if (/^(www\.)?myticket\.sa$/.test(location.hostname)) gtag('config', 'G-RTS6FL14R4');
     </script>
 
     <title>MyTicket — Live events &amp; tickets in Saudi Arabia</title>
