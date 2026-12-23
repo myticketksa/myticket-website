@@ -1,3 +1,4 @@
+import { contactPhone } from "@/lib/contactPhone";
 import { useEffect, useMemo, useState } from "react";
 import { TripPolicyDialog } from "./TripPolicyDialog";
 import { useTranslation } from "react-i18next";
@@ -84,6 +85,7 @@ export interface BookingModalProps {
     supplierTermsAccepted: boolean;
     /** Its own tick: their details shared with the trip's operator. */
     supplierDataConsent?: boolean;
+    contactPhone?: string;
     expectedAmount?: number;
     botCheckToken?: string;
     promoCode: string;
@@ -94,7 +96,7 @@ export interface BookingModalProps {
    * and answers with the new total (null when it was refused).
    */
   onApplyPromo?: (
-    booking: { typeId: number; sessionId: number; time: string | null; lines: BookingLine[]; supplierTermsAccepted: boolean; supplierDataConsent?: boolean; expectedAmount?: number; botCheckToken?: string },
+    booking: { typeId: number; sessionId: number; time: string | null; lines: BookingLine[]; supplierTermsAccepted: boolean; supplierDataConsent?: boolean; contactPhone?: string; expectedAmount?: number; botCheckToken?: string },
     code: string,
   ) => Promise<{ amount: number; before: number } | null>;
   /** The applied code is taken off: the parent cancels the order it made. */
@@ -115,6 +117,8 @@ export interface BookingModalProps {
   maxPerPerson?: number | null;
   /** A trip run by another company (Al-Haddad Scuba): its terms are ticked before paying. */
   supplier?: SupplierTerms | null;
+  /** The account has no number: a trip's operator needs one to reach them. */
+  askContactPhone?: boolean;
   /** Sports events: each ticket carries its holder's nationality, residence, birth date and gender. */
   holderDetails?: boolean;
   /** Sports events: "I'm not a robot" before the order is made (null: not asked). */
@@ -146,6 +150,7 @@ export function BookingModal({
   refundUntilHours,
   maxPerPerson,
   supplier,
+  askContactPhone = false,
   holderDetails = false,
   botCheckSiteKey = null,
   botCheckResetSignal = 0,
@@ -176,6 +181,8 @@ export function BookingModal({
   const [termsAccepted, setTermsAccepted] = useState(false);
   // On its own (owner, 7 Dec 2026): agreeing to their details going to the operator.
   const [consentGiven, setConsentGiven] = useState(false);
+  const [phone, setPhone] = useState("");
+  const needsPhone = Boolean(supplier) && askContactPhone;
   const [policyOpen, setPolicyOpen] = useState(false);
 
   // Reopening starts clean; a half-filled booking from last time is worse than
@@ -320,6 +327,7 @@ export function BookingModal({
       if (holderDetails && !lines.every(holderComplete)) return t("detail.holderDetailsRequired");
       return "";
     }
+    if (index === 2 && needsPhone && !contactPhone(phone)) return t("checkout:checkout.contactPhoneInvalid");
     if (index === 2 && supplier && (!termsAccepted || !consentGiven)) return t("checkout:checkout.supplierTermsRequired");
     if (index === 2 && botCheckSiteKey && !botToken && !appliedPromo) return t("detail.botCheckRequired");
     return "";
@@ -349,6 +357,7 @@ export function BookingModal({
   async function applyPromo() {
     const code = promoCode.trim();
     if (!code || !onApplyPromo || applyingPromo) return;
+    if (needsPhone && !contactPhone(phone)) return setError(t("checkout:checkout.contactPhoneInvalid"));
     if (supplier && (!termsAccepted || !consentGiven)) return setError(t("checkout:checkout.supplierTermsRequired"));
     if (botCheckSiteKey && !botToken) return setError(t("detail.botCheckRequired"));
     for (let index = 0; index < STEPS.length - 1; index += 1) {
@@ -361,7 +370,7 @@ export function BookingModal({
     setError("");
     setApplyingPromo(true);
     const result = await onApplyPromo(
-      { typeId: typeId!, sessionId: sessionId!, time, lines, supplierTermsAccepted: termsAccepted, supplierDataConsent: consentGiven, expectedAmount: supplier ? subtotal : undefined, botCheckToken: botToken ?? undefined },
+      { typeId: typeId!, sessionId: sessionId!, time, lines, supplierTermsAccepted: termsAccepted, supplierDataConsent: consentGiven, contactPhone: needsPhone ? contactPhone(phone) ?? undefined : undefined, expectedAmount: supplier ? subtotal : undefined, botCheckToken: botToken ?? undefined },
       code,
     );
     setApplyingPromo(false);
@@ -390,6 +399,7 @@ export function BookingModal({
       lines,
       supplierTermsAccepted: termsAccepted,
       supplierDataConsent: consentGiven,
+      contactPhone: needsPhone ? contactPhone(phone) ?? undefined : undefined,
       expectedAmount: supplier ? subtotal : undefined,
       botCheckToken: botToken ?? undefined,
       promoCode: freeEntry ? "" : (appliedPromo?.code ?? promoCode.trim()),
@@ -833,6 +843,24 @@ export function BookingModal({
                   ))}
                 </ol>
               </div>
+              {needsPhone && (
+                <label className="mb-md block text-[14px] text-ink-primary">
+                  <span className="font-semibold">{t("checkout:checkout.contactPhone")}</span>
+                  <input
+                    type="tel"
+                    dir="ltr"
+                    autoComplete="tel"
+                    value={phone}
+                    placeholder="05XXXXXXXX"
+                    onChange={(event) => {
+                      setPhone(event.target.value);
+                      setError("");
+                    }}
+                    className="mt-xs h-[44px] w-full rounded-lg border border-border-default bg-surface-default px-md text-[15px] text-ink-primary outline-none focus:border-brand-primary"
+                  />
+                  <span className="mt-[4px] block text-[12px] text-ink-muted">{t("checkout:checkout.contactPhoneHint", { name: supplier.name })}</span>
+                </label>
+              )}
               <label className="flex cursor-pointer items-start gap-sm text-[14px] text-ink-primary">
                 <input
                   type="checkbox"

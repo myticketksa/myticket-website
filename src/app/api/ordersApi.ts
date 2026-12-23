@@ -30,6 +30,8 @@ export const ordersApi = baseApi.injectEndpoints({
           supplierTermsAccepted?: boolean
           /** ...and agreed to their details being shared with it. */
           supplierDataConsent?: boolean
+          /** Where the operator reaches them, when their account has no number. */
+          contactPhone?: string
           /** The total the customer was shown (a trip operator's prices change by day). */
           expectedAmount?: number
           /** "I'm not a robot" (sports events). */

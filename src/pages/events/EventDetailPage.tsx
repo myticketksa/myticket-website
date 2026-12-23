@@ -479,6 +479,8 @@ export function EventDetailPage() {
     supplierTermsAccepted?: boolean;
     /** ...and agreed to their details being shared with it (its own tick). */
     supplierDataConsent?: boolean;
+    /** Where the operator reaches them, when their account has no number. */
+    contactPhone?: string;
     /** The total the customer was shown (a trip operator's prices change by day). */
     expectedAmount?: number;
     /** "I'm not a robot" (sports events). */
@@ -612,6 +614,7 @@ export function EventDetailPage() {
             : {}),
           ...(booking.supplierTermsAccepted ? { supplierTermsAccepted: true } : {}),
           ...(booking.supplierDataConsent ? { supplierDataConsent: true } : {}),
+          ...(booking.contactPhone ? { contactPhone: booking.contactPhone } : {}),
           ...(booking.expectedAmount != null ? { expectedAmount: booking.expectedAmount } : {}),
           ...(booking.botCheckToken ? { botCheckToken: booking.botCheckToken } : {}),
           // Not the hold or robot check: those are new on every try of the same booking.
@@ -1059,6 +1062,7 @@ export function EventDetailPage() {
             accountName={authUser?.name ?? undefined}
             maxPerPerson={(eventSource as { maxTicketsPerPerson?: number | null } | undefined)?.maxTicketsPerPerson ?? null}
             supplier={bookingActivity?.supplier ?? null}
+            askContactPhone={!(authUser as { phone?: string | null } | null)?.phone}
             holderDetails={needsVerifiedPhone}
             botCheckSiteKey={(eventSource as { botCheckSiteKey?: string | null } | undefined)?.botCheckSiteKey ?? null}
             botCheckResetSignal={botCheckResetSignal}
