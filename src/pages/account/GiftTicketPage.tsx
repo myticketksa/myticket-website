@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button, Field, TextInput, Textarea } from '@/components/ui'
+import { Button, Checkbox, Field, TextInput, Textarea } from '@/components/ui'
 import { MoneyAmount } from '@/components/data-display'
 import { TicketActionHeader } from '@/layouts'
 import { NotFoundPage } from '@/pages/system/NotFoundPage'
@@ -10,10 +10,7 @@ import { useGetOrderDetailsQuery, useGetOrdersQuery } from '@/app/api/ordersApi'
 import { mapOrderToDetailView, type OrderDetailView } from '@/lib/api/mappers/orders'
 import { useAppDispatch } from '@/app/hooks'
 import { toastPushed } from '@/features/ui/uiSlice'
-import {
-  extractOrderId,
-  extractOrderTicketIds,
-} from '@/lib/api/formPayload'
+import { extractOrderId } from '@/lib/api/formPayload'
 import { apiErrorMessage } from '@/lib/api/unwrap'
 
 function findOrder(
@@ -57,6 +54,8 @@ export function GiftTicketPage() {
   )
   const [recipient, setRecipient] = useState('')
   const [note, setNote] = useState('')
+  // The page used to send every ticket in the booking without asking (27 Dec 2026).
+  const [picked, setPicked] = useState<string[]>([])
   const [sendGift, sendState] = useSendGiftTicketMutation()
 
   if (!resolvedTicket) {
@@ -78,9 +77,12 @@ export function GiftTicketPage() {
   }
   const ticket: OrderDetailView = resolvedTicket
   const when = [ticket.startTime, ticket.city].filter((part) => part && part !== '—').join(' · ')
+  // Only tickets still waiting to be scanned can be given; a lone one needs no choosing.
+  const giftable = ticket.tickets.filter((item) => item.scanStatus === 'pending_scan' && !item.gifted)
+  const selected = giftable.length === 1 ? giftable : giftable.filter((item) => picked.includes(item.id))
   const seatLine = [
     ...new Set(
-      ticket.tickets.map((item) => {
+      selected.map((item) => {
         const hasRow = item.row && item.row !== '—'
         const hasSeat = item.seat && item.seat !== '—'
         return [
@@ -97,7 +99,7 @@ export function GiftTicketPage() {
       }),
     ),
   ].join(' / ')
-  const ticketNumbers = ticket.tickets.map((item) => item.id).join(', ') || ticket.orderId
+  const ticketNumbers = selected.map((item) => item.id).join(', ') || '—'
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -108,8 +110,12 @@ export function GiftTicketPage() {
     }
 
     const orderId = extractOrderId(order)
-    const ticketIds = extractOrderTicketIds(order)
-    if (!orderId || ticketIds.length === 0) {
+    const ticketIds = selected.map((item) => Number(item.id))
+    if (giftable.length > 0 && ticketIds.length === 0) {
+      dispatch(toastPushed('error', t('account:gift.errorSelect')))
+      return
+    }
+    if (!orderId || ticketIds.length === 0 || ticketIds.some((ticketId) => !Number.isInteger(ticketId))) {
       dispatch(toastPushed('error', t('account:gift.errorOrder')))
       return
     }
@@ -149,6 +155,51 @@ export function GiftTicketPage() {
             className="mt-[30px] flex flex-col gap-xl rounded-[20px] border border-border-default bg-surface-default p-[26px]"
             onSubmit={(event) => void handleSubmit(event)}
           >
+            {ticket.tickets.length > 1 ? (
+              <fieldset>
+                <legend className="text-[13px] font-semibold text-ink-primary">{t('account:gift.pickTickets')}</legend>
+                <div className="mt-[10px] flex flex-col gap-[8px]">
+                  {ticket.tickets.map((item, index) => {
+                    const canGive = giftable.includes(item)
+                    const name = item.holderName || t('account:gift.ticketNumber', { number: index + 1 })
+                    const place =
+                      item.row && item.row !== '—' && item.seat && item.seat !== '—'
+                        ? t('common:labels.rowSeat', { row: item.row, seat: item.seat })
+                        : ''
+                    const status = canGive
+                      ? ''
+                      : item.gifted
+                        ? item.giftedTo
+                          ? t('account:ticket.giftedTo', { name: item.giftedTo })
+                          : t('account:ticket.gifted')
+                        : t('account:gift.notGiftable')
+                    return (
+                      <label
+                        key={item.id}
+                        htmlFor={`gift-ticket-${item.id}`}
+                        className={`flex items-center gap-md rounded-[14px] border border-border-default px-[16px] py-[12px] ${canGive ? 'cursor-pointer' : 'opacity-60'}`}
+                      >
+                        <Checkbox
+                          id={`gift-ticket-${item.id}`}
+                          checked={selected.includes(item)}
+                          disabled={!canGive || giftable.length === 1}
+                          onCheckedChange={(on) =>
+                            setPicked((ids) => (on ? [...ids, item.id] : ids.filter((other) => other !== item.id)))
+                          }
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-semibold break-words text-ink-primary">{name}</span>
+                          <span className="block text-[12.5px] break-words text-ink-secondary">
+                            {[item.activity, item.ticketTypeLabel, place, `#${item.id}`, status].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
+            ) : null}
+
             <div>
               <p className="text-[13px] font-semibold text-ink-primary">{t('account:gift.sendTo')}</p>
 
@@ -250,12 +301,15 @@ export function GiftTicketPage() {
                   <dt className="shrink-0 text-ink-secondary">{t('account:gift.sendingTicketNo')}</dt>
                   <dd className="min-w-0 text-end font-bold break-all text-ink-primary">{ticketNumbers}</dd>
                 </div>
-                <div className="flex items-start justify-between gap-md">
-                  <dt className="shrink-0 text-ink-secondary">{t('account:gift.sendingYouPaid')}</dt>
-                  <dd className="min-w-0 text-end font-bold text-ink-primary">
-                    <MoneyAmount value={ticket.pricePaid} />
-                  </dd>
-                </div>
+                {/* The price is the whole booking's, so only when all of it is going. */}
+                {selected.length === ticket.tickets.length ? (
+                  <div className="flex items-start justify-between gap-md">
+                    <dt className="shrink-0 text-ink-secondary">{t('account:gift.sendingYouPaid')}</dt>
+                    <dd className="min-w-0 text-end font-bold text-ink-primary">
+                      <MoneyAmount value={ticket.pricePaid} />
+                    </dd>
+                  </div>
+                ) : null}
               </dl>
             </div>
           </div>

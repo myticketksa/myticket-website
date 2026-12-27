@@ -58,29 +58,6 @@ export function parsePureNumericIds(values: unknown[] | undefined): number[] {
     .filter((n) => Number.isFinite(n) && n > 0)
 }
 
-export function extractOrderTicketIds(order: Record<string, unknown> | undefined): number[] {
-  if (!order) return []
-
-  const direct = parsePureNumericIds(
-    (order.ticketIds as unknown[]) ?? (order.ticket_ids as unknown[]),
-  )
-  if (direct.length) return direct
-
-  const tickets = order.tickets ?? order.items ?? order.order_tickets
-  if (!Array.isArray(tickets)) return []
-
-  return tickets
-    .map((item) => {
-      if (item == null || typeof item !== 'object') {
-        return /^\d+$/.test(String(item)) ? Number(item) : NaN
-      }
-      const row = item as Record<string, unknown>
-      const id = row.id ?? row.ticket_id ?? row.ticketId
-      return id != null && /^\d+$/.test(String(id)) ? Number(id) : NaN
-    })
-    .filter((n) => Number.isFinite(n) && n > 0)
-}
-
 export function extractOrderId(order: Record<string, unknown> | undefined): number {
   if (!order) return 0
   const raw = order.id ?? order.order_id ?? order.orderId

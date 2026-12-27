@@ -278,7 +278,8 @@ export function TicketDetails({
                     [t('ticket.fieldCity'), detail?.city ?? '—'],
                     [t('ticket.fieldStartTime'), detail?.startTime ?? '—'],
                     [t('ticket.fieldTicketNumber'), ticketNo],
-                    [t('ticket.fieldSeat'), seat?.seat ?? '—'],
+                    // Only with a real seat: general admission showed "GA" as one (27 Dec 2026).
+                    ...(seat?.seat && seat.seat !== '—' ? [[t('ticket.fieldSeat'), seat.seat]] : []),
                     // The trip it's for, inside the event (8 Dec 2026: the ticket didn't say).
                     ...(seat?.activity ? [[t('ticket.fieldActivity'), seat.activity]] : []),
                     [t('ticket.fieldTicketType'), seat?.ticketTypeLabel ?? '—'],
@@ -286,7 +287,7 @@ export function TicketDetails({
                     ...(seat?.gate && seat.gate !== '—' ? [[t('ticket.fieldGate'), seat.gate]] : []),
                     ...(seat?.entry ? [[t('ticket.fieldEntry'), seat.entry]] : []),
                     [t('ticket.fieldSupport'), 'info@myticket.sa'],
-                    [t('ticket.fieldPaymentMethod'), detail?.paymentMethod ?? '—'],
+                    ...(detail?.paymentMethod && detail.paymentMethod !== '—' ? [[t('ticket.fieldPaymentMethod'), detail.paymentMethod]] : []),
                     [t('ticket.fieldReservationDate'), detail?.purchasedAt ?? '—'],
                   ].map(([label, value]) => (
                     <div key={label} className="min-w-0">

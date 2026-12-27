@@ -264,7 +264,11 @@
     "errorRecipient": "Enter an email address",
     "errorOrder": "This order is not ready to gift yet — open it from My tickets after purchase",
     "emailHint": "They get the ticket by email, ready to scan. No account needed.",
-    "sportsNoGifts": "Tickets for sports events can't be gifted."
+    "sportsNoGifts": "Tickets for sports events can't be gifted.",
+    "pickTickets": "Choose which tickets to gift",
+    "ticketNumber": "Ticket {{number}}",
+    "notGiftable": "Not giftable",
+    "errorSelect": "Choose at least one ticket"
   },
   "claim": {
     "header": "Claim a gift",

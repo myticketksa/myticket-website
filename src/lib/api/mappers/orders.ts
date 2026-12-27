@@ -642,7 +642,7 @@ function seatField(seat: unknown, key: string): string {
 
 /**
  * Map `GET /tickets/orders/:id` into the ticket detail page view model.
- * Free seating (`seat: null`) keeps the field grid with em dashes / GA — stable layout.
+ * Free seating (`seat: null`) maps to em dashes; the ticket leaves those rows out.
  */
 export function mapOrderToDetailView(
   order: ApiRecord,
@@ -667,14 +667,18 @@ export function mapOrderToDetailView(
   const seatingType = seatingRaw === 'free' ? 'free' : 'assigned'
   const paid = isOrderPaid(order)
   const payment = localizedString(order.paymentStatus ?? order.payment_status, 'pending')
-  const paymentMethod = localizedString(
-    order.paymentMethod ??
-      order.payment_method ??
-      order.payment_channel ??
-      order.paymentChannel ??
-      order.method,
-    paid ? i18n.t('common:labels.card') : '—',
-  )
+  // Nothing was paid for a free booking or a claimed gift; it said "Card" (27 Dec 2026).
+  const nothingPaid = Number(order.amount ?? order.total ?? NaN) === 0
+  const paymentMethod = nothingPaid
+    ? '—'
+    : localizedString(
+        order.paymentMethod ??
+          order.payment_method ??
+          order.payment_channel ??
+          order.paymentChannel ??
+          order.method,
+        paid ? i18n.t('common:labels.card') : '—',
+      )
   const tierName = localizedString(ticketType?.name, i18n.t('common:labels.ticket'))
 
   const rawTickets = Array.isArray(order.tickets) ? order.tickets : []
@@ -696,9 +700,9 @@ export function mapOrderToDetailView(
           ticketTypeLabel: localizedString(t.ticketType, tierName),
           scanStatus: 'gifted',
           gate: '—',
-          block: seatingType === 'free' ? i18n.t('common:labels.general') : '—',
+          block: '—',
           row: '—',
-          seat: seatingType === 'free' ? 'GA' : '—',
+          seat: '—',
           qrValue: '',
           holderName: localizedString(t.holderName),
           gifted: true,
@@ -724,17 +728,13 @@ export function mapOrderToDetailView(
         entry: ticket.entryFrom ? `${String(ticket.entryFrom)}${ticket.entryUntil ? ` – ${String(ticket.entryUntil)}` : ''}` : null,
         block: hasSeat
           ? seatField(seat, 'block') || seatField(seat, 'section') || '—'
-          : seatingType === 'free'
-            ? i18n.t('common:labels.general')
-            : '—',
+          : '—',
         row: hasSeat ? seatField(seat, 'row') || '—' : '—',
         seat: hasSeat
           ? seatField(seat, 'number') ||
             seatField(seat, 'seat_number') ||
             formatSeatLabel(seat, '—')
-          : seatingType === 'free'
-            ? 'GA'
-            : '—',
+          : '—',
         qrValue: gifted ? '' : ticketQrValue(ticket, ticketId),
         holderName: localizedString(ticket.holderName ?? ticket.holder_name),
         holder: ticket.holderNationality
@@ -763,9 +763,9 @@ export function mapOrderToDetailView(
             ticketTypeLabel: tierName,
             scanStatus: payment,
             gate: '—',
-            block: seatingType === 'free' ? i18n.t('common:labels.general') : '—',
+            block: '—',
             row: '—',
-            seat: seatingType === 'free' ? 'GA' : '—',
+            seat: '—',
             qrValue: ticketQrValue(order, id || '1'),
             holderName: '',
           },
