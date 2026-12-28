@@ -160,43 +160,6 @@ export const accountApis = baseApi.injectEndpoints({
         { type: 'Ticket', id: 'GIFTS' },
       ],
     }),
-    /** Recipient claims a gift — `POST /gift-tickets/{giftTicketId}` (no body). */
-    claimGiftTicket: build.mutation<ApiRecord, { giftTicketId: string | number }>({
-      query: ({ giftTicketId }) => ({
-        url: `/gift-tickets/${giftTicketId}`,
-        method: 'POST',
-      }),
-      transformResponse: (response: unknown) => unwrapData<ApiRecord>(response) ?? {},
-      invalidatesTags: [
-        'Ticket',
-        'Order',
-        { type: 'Ticket', id: 'GIFTS' },
-      ],
-    }),
-    /** Sender + recipient list — `GET /gift-tickets`. */
-    getGiftTickets: build.query<ApiRecord[], void>({
-      query: () => '/gift-tickets',
-      transformResponse: (response: unknown) => asList<ApiRecord>(response),
-      providesTags: (result) =>
-        result
-          ? [
-              ...result.map((gift) => ({
-                type: 'Ticket' as const,
-                id: `gift-${String(gift.id ?? gift.giftTicketId ?? '')}`,
-              })),
-              { type: 'Ticket', id: 'GIFTS' },
-            ]
-          : [{ type: 'Ticket', id: 'GIFTS' }],
-    }),
-    /** Recipient gift detail — `GET /gift-tickets/{giftTicketId}`. */
-    getGiftTicketDetails: build.query<ApiRecord, string | number>({
-      query: (giftTicketId) => `/gift-tickets/${giftTicketId}`,
-      transformResponse: (response: unknown) => unwrapData<ApiRecord>(response) ?? {},
-      providesTags: (_r, _e, id) => [
-        { type: 'Ticket', id: `gift-${String(id)}` },
-        { type: 'Ticket', id: 'GIFTS' },
-      ],
-    }),
     getChats: build.query<ApiRecord[], void>({
       query: () => '/chats',
       transformResponse: (response: unknown) => asList<ApiRecord>(response),
@@ -277,9 +240,6 @@ export const {
   useGetMyReviewsQuery,
   useSubmitReviewMutation,
   useSendGiftTicketMutation,
-  useClaimGiftTicketMutation,
-  useGetGiftTicketsQuery,
-  useGetGiftTicketDetailsQuery,
   useGetChatsQuery,
   useSendChatMessageMutation,
   useGetChatMessagesQuery,

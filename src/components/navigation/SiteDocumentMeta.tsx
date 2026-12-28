@@ -31,7 +31,6 @@ const TITLE_RULES: { pattern: string; titleKey: string }[] = [
   { pattern: "/my-tickets/:id/gift", titleKey: "titles.giftTicket" },
   { pattern: "/my-tickets/:id/refund", titleKey: "titles.requestRefund" },
   { pattern: "/my-tickets/:id", titleKey: "titles.ticket" },
-  { pattern: "/gift/claim/:giftTicketId", titleKey: "titles.claimGift" },
   { pattern: "/favorites", titleKey: "titles.favorites" },
   { pattern: "/saved", titleKey: "titles.favorites" },
   { pattern: "/wallet", titleKey: "titles.wallet" },

@@ -791,8 +791,7 @@
       "blockedTitle": "We can't delete this account yet",
       "blockers": {
         "has_upcoming_published_events": "You're organizing an upcoming published event. Cancel or complete it first.",
-        "has_published_experiences": "You have a published experience listing. Unpublish or remove it first.",
-        "has_unclaimed_gift_tickets": "Someone sent you a gift ticket you haven't claimed yet. Claim it or let it expire first."
+        "has_published_experiences": "You have a published experience listing. Unpublish or remove it first."
       },
       "genericError": "Something went wrong. Please try again in a moment, or email us instead.",
       "mailFallback": "Still stuck? Email us:"

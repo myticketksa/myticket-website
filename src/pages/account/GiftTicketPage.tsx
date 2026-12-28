@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, Checkbox, Field, TextInput, Textarea } from '@/components/ui'
 import { MoneyAmount } from '@/components/data-display'
+import { Modal } from '@/components/feedback'
 import { TicketActionHeader } from '@/layouts'
 import { NotFoundPage } from '@/pages/system/NotFoundPage'
 import { useSendGiftTicketMutation } from '@/app/api/accountApis'
@@ -11,7 +12,7 @@ import { mapOrderToDetailView, type OrderDetailView } from '@/lib/api/mappers/or
 import { useAppDispatch } from '@/app/hooks'
 import { toastPushed } from '@/features/ui/uiSlice'
 import { extractOrderId } from '@/lib/api/formPayload'
-import { apiErrorMessage } from '@/lib/api/unwrap'
+import { apiErrorDetails, apiErrorMessage } from '@/lib/api/unwrap'
 
 function findOrder(
   orders: Record<string, unknown>[] | undefined,
@@ -26,6 +27,23 @@ function findOrder(
       String(order.reference ?? '') === id ||
       String(order.order_number ?? '') === id,
   )
+}
+
+/** Why a booking can't be gifted, by the server's `giftBlocker`. */
+const BLOCKED: Record<string, string> = {
+  sports_no_gifts: 'account:gift.sportsNoGifts',
+  supplier_no_gifts: 'account:gift.tripNoGifts',
+  event_cancelled: 'account:gift.cancelledNoGifts',
+  event_over: 'account:gift.overNoGifts',
+}
+
+/** Refusals the server names by a code instead of a sentence. */
+const REFUSED: Record<string, string> = {
+  no_tickets_available: 'account:gift.errorNoneLeft',
+  invalid_tickets: 'account:gift.errorNoneLeft',
+  order_not_active: 'account:gift.errorNotActive',
+  order_not_paid: 'account:gift.errorOrder',
+  cannot_send_to_self: 'account:gift.errorSelf',
 }
 
 /** Gift / transfer ticket — Figma `207:9806`. */
@@ -56,6 +74,8 @@ export function GiftTicketPage() {
   const [note, setNote] = useState('')
   // The page used to send every ticket in the booking without asking (27 Dec 2026).
   const [picked, setPicked] = useState<string[]>([])
+  // The address is shown once more before sending: it can't be undone.
+  const [confirming, setConfirming] = useState(false)
   const [sendGift, sendState] = useSendGiftTicketMutation()
 
   if (!resolvedTicket) {
@@ -101,36 +121,49 @@ export function GiftTicketPage() {
   ].join(' / ')
   const ticketNumbers = selected.map((item) => item.id).join(', ') || '—'
 
-  async function handleSubmit(event: FormEvent) {
+  const orderId = extractOrderId(order)
+  const ticketIds = selected.map((item) => Number(item.id))
+  const email = recipient.trim().toLowerCase()
+
+  function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (giftable.length === 0) {
+      dispatch(toastPushed('error', t('account:gift.errorNoneLeft')))
+      return
+    }
     // Gifts go to an email address only (17 Nov 2026).
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       dispatch(toastPushed('error', t('account:gift.errorRecipient')))
       return
     }
 
-    const orderId = extractOrderId(order)
-    const ticketIds = selected.map((item) => Number(item.id))
-    if (giftable.length > 0 && ticketIds.length === 0) {
+    if (ticketIds.length === 0) {
       dispatch(toastPushed('error', t('account:gift.errorSelect')))
       return
     }
-    if (!orderId || ticketIds.length === 0 || ticketIds.some((ticketId) => !Number.isInteger(ticketId))) {
+    if (!orderId || ticketIds.some((ticketId) => !Number.isInteger(ticketId))) {
       dispatch(toastPushed('error', t('account:gift.errorOrder')))
       return
     }
 
+    setConfirming(true)
+  }
+
+  async function send() {
+    setConfirming(false)
+    if (!orderId) return
     try {
       await sendGift({
         orderId,
         ticketIds,
-        recipientIdentifier: recipient.trim().toLowerCase(),
+        recipientIdentifier: email,
         note: note.trim() || undefined,
       }).unwrap()
       dispatch(toastPushed('success', t('account:gift.success')))
       navigate(`/my-tickets/${ticket.id}`)
     } catch (error) {
-      dispatch(toastPushed('error', apiErrorMessage(error, t('account:gift.error'))))
+      const refused = REFUSED[String(apiErrorDetails(error).message ?? '')]
+      dispatch(toastPushed('error', refused ? t(refused) : apiErrorMessage(error, t('account:gift.error'))))
     }
   }
 
@@ -148,12 +181,12 @@ export function GiftTicketPage() {
 
           {order?.canGift === false ? (
             <p className="mt-[30px] rounded-[20px] border border-border-default bg-surface-default p-[26px] text-[15px] text-ink-secondary">
-              {t('account:gift.sportsNoGifts')}
+              {t(BLOCKED[String(order.giftBlocker ?? '')] ?? 'account:gift.cannotGift')}
             </p>
           ) : (
           <form
             className="mt-[30px] flex flex-col gap-xl rounded-[20px] border border-border-default bg-surface-default p-[26px]"
-            onSubmit={(event) => void handleSubmit(event)}
+            onSubmit={handleSubmit}
           >
             {ticket.tickets.length > 1 ? (
               <fieldset>
@@ -239,18 +272,12 @@ export function GiftTicketPage() {
                 {t('account:gift.howTitle')}
               </p>
               <ul className="mt-[8px] flex flex-col gap-[6px] text-[13px] leading-[1.5] text-ink-secondary">
+                <li>· {t('account:gift.howArrives')}</li>
                 <li>
-                  · {t('account:gift.howClaimBefore')}{' '}
+                  · {t('account:gift.howTheirsBefore')}{' '}
                   <span className="font-bold text-ink-primary">
-                    {t('account:gift.howClaimEmphasis')}
+                    {t('account:gift.howTheirsEmphasis')}
                   </span>
-                </li>
-                <li>
-                  · {t('account:gift.howDeadlineBefore')}{' '}
-                  <span className="font-bold text-ink-primary">
-                    {t('account:gift.howDeadlineEmphasis')}
-                  </span>{' '}
-                  {t('account:gift.howDeadlineAfter')}
                 </li>
                 <li>· {t('account:gift.howQr')}</li>
               </ul>
@@ -324,6 +351,15 @@ export function GiftTicketPage() {
           </div>
         </aside>
       </div>
+      <Modal
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('account:gift.confirmTitle')}
+        body={t('account:gift.confirmBody', { email, count: ticketIds.length })}
+        confirmLabel={t('account:gift.cta')}
+        onConfirm={() => void send()}
+        cancelLabel={t('common:actions.cancel')}
+      />
     </>
   )
 }

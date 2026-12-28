@@ -39,7 +39,6 @@ import {
   MyVendorApplicationPage,
   MyTalentApplicationPage,
   GiftTicketPage,
-  ClaimGiftPage,
   SubmitExperiencePage,
   ApplyVendorPage,
   ApplyOrganizerPage,
@@ -187,7 +186,8 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          { path: "/gift/claim/:giftTicketId", element: <ClaimGiftPage /> },
+          // Nothing to claim any more (28 Dec 2026): an old link opens their tickets.
+          { path: "/gift/claim/:giftTicketId", element: <Navigate to="/my-tickets" replace /> },
           { path: "/apply/facilities", element: <ApplyVendorPage /> },
           { path: "/apply/organizer", element: <ApplyOrganizerPage /> },
           {

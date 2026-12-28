@@ -22,9 +22,9 @@ export function PaymentSuccessModal({
 }: PaymentSuccessModalProps) {
   const { t } = useTranslation(["checkout", "common"]);
   const navigate = useNavigate();
-  // Sports tickets can't be gifted (17 Nov 2026): the order says so.
+  // Sports tickets and trips can't be gifted: the order says so, once it's here.
   const { data: order } = useGetOrderDetailsQuery(orderId ?? 0, { skip: !open || orderId == null });
-  const canGift = (order as { canGift?: boolean } | undefined)?.canGift !== false;
+  const canGift = Boolean(order) && (order as { canGift?: boolean }).canGift !== false;
 
   return (
     <DialogPrimitive.Root

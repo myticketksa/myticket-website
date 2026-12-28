@@ -301,7 +301,8 @@ export function TicketDetails({
                   ))}
                 </div>
                 <div className="mt-[22px] flex flex-wrap gap-[10px] border-t border-dashed border-border-default pt-[18px]">
-                  {orderRecord?.canGift === false ? null : paid ? (
+                  {/* Not on a ticket already given away or used. */}
+                  {orderRecord?.canGift === false || seat?.gifted || seat?.scanStatus === 'used' ? null : paid ? (
                     <Link to={`/my-tickets/${detail?.id ?? id}/gift`}>
                       <Button variant="secondary" size="md">
                         {t('ticket.gift')}

@@ -25,7 +25,6 @@ export { MySubmissionsPage } from "./account/MySubmissionsPage";
 export { MyVendorApplicationPage } from "./account/MyVendorApplicationPage";
 export { MyTalentApplicationPage } from "./account/MyTalentApplicationPage";
 export { GiftTicketPage } from "./account/GiftTicketPage";
-export { ClaimGiftPage } from "./account/ClaimGiftPage";
 export { RefundRequestPage } from "./account/RefundRequestPage";
 export { MySupportCasesPage } from "./support/MySupportCasesPage";
 export { SupportChatPage } from "./support/SupportChatPage";
