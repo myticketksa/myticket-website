@@ -33,6 +33,7 @@ function findOrder(
 const BLOCKED: Record<string, string> = {
   sports_no_gifts: 'account:gift.sportsNoGifts',
   supplier_no_gifts: 'account:gift.tripNoGifts',
+  gifting_off: 'account:gift.offNoGifts',
   event_cancelled: 'account:gift.cancelledNoGifts',
   event_over: 'account:gift.overNoGifts',
 }

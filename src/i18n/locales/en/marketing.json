@@ -85,7 +85,7 @@
           },
           {
             "q": "Can I send a ticket to someone else?",
-            "a": "Yes, except tickets for sports events. Open the ticket, choose Gift and enter their email: the ticket reaches them ready to scan, and yours stops working."
+            "a": "Yes, for most events. Tickets for sports events, partner trips and events with gifting turned off can't be gifted. Open the ticket, choose Gift and enter their email: the ticket reaches them ready to scan, and yours stops working."
           },
           {
             "q": "Do I need to print anything?",
@@ -111,7 +111,7 @@
         "faqs": [
           {
             "q": "When can I get a free refund?",
-            "a": "Each event sets its refund window, shown before you pay; after that, you can still gift the ticket to someone. Partner operators' trips refund a share that shrinks as departure nears, shown before you pay."
+            "a": "Each event sets its refund window, shown before you pay; after that, you can still gift the ticket if the event allows it. Partner operators' trips refund a share that shrinks as departure nears, shown before you pay."
           },
           {
             "q": "How long do refunds take?",
@@ -770,7 +770,7 @@
     ],
     "cta": "Go to Settings",
     "whatGoesTitle": "What gets deleted",
-    "whatGoesBody": "Your name, email, phone number, and password are permanently erased, and your profile, saved favorites, notifications, and follows are removed. Completed orders and payment records are kept as required for accounting and legal purposes, but are no longer linked to an active account. Deletion is blocked if you have an upcoming published event you're organizing, a published experience listing, or an unclaimed gift ticket someone sent you — you'll be told exactly which, and can delete once it's resolved.",
+    "whatGoesBody": "Your name, email, phone number, and password are permanently erased, and your profile, saved favorites, notifications, and follows are removed. Completed orders and payment records are kept as required for accounting and legal purposes, but are no longer linked to an active account. Deletion is blocked if you have an upcoming published event you're organizing or a published experience listing — you'll be told exactly which, and can delete once it's resolved.",
     "form": {
       "signInLede": "Sign in to continue.",
       "emailLabel": "Email",

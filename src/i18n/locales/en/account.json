@@ -266,6 +266,7 @@
     "howTheirsBefore": "Once sent, the ticket is theirs:",
     "howTheirsEmphasis": "this can't be undone.",
     "tripNoGifts": "Trip bookings can't be gifted.",
+    "offNoGifts": "Tickets for this event can't be gifted.",
     "cancelledNoGifts": "This event was cancelled, so its tickets can't be gifted.",
     "overNoGifts": "This event is over, so its tickets can't be gifted.",
     "cannotGift": "These tickets can't be gifted.",
